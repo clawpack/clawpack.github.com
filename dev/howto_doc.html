@@ -84,101 +84,109 @@
             
   <section id="guide-for-updating-this-documentation">
 <span id="howto-doc"></span><h1>Guide for updating this documentation<a class="headerlink" href="#guide-for-updating-this-documentation" title="Link to this heading">¶</a></h1>
-<p>See also the README.md at <a class="reference external" href="https://github.com/clawpack/doc">https://github.com/clawpack/doc</a>.</p>
-<p>The <a class="reference external" href="https://github.com/clawpack/doc">clawpack/doc</a> repository is not
-included in the Clawpack distribution and must be cloned separately if you
-want to work with these files.</p>
-<p>After cloning into the <cite>$CLAW</cite> directory, the restructured text
-files for the main documentation are in <cite>$CLAW/doc/doc</cite>.  All files
-related to the gallery are in <cite>$CLAW/doc/gallery</cite>.  As of Version
-5.4.1, these two subdirectories are separate Sphinx projects</p>
-<p>They used to be connected using
-<a class="reference external" href="http://www.sphinx-doc.org/en/stable/ext/intersphinx.html">intersphinx</a>.
-but this was dropped in v5.7.x.</p>
-<section id="git-branches-and-tags">
-<h2>Git branches and tags<a class="headerlink" href="#git-branches-and-tags" title="Link to this heading">¶</a></h2>
-<p>Older versions of the documentation used to be tagged for each minor
-release, e.g. <cite>v5.6.1</cite>.  Starting with v5.7.0, these are now only tagged
-with the major release, e.g. <cite>v5.7.x</cite>.</p>
-<p>The side menu on the Sphinx pages now lists only these major tags. The
-assumption is that any changes within e.g. the 5.7 version are minor enough
-that the documentation should not change substantially.</p>
-<p>There are two active <strong>branches</strong> at any time, one for the current major
-release, e.g. <cite>v5.7.x</cite>, and one named <cite>dev</cite> for the development of documenation
-for features not yet released.  When a new major release is done the
-<cite>v5.7.x</cite> branch will be retired, creating a <cite>v5.7.x</cite> tag instead along with
-a new <cite>v5.8.x</cite> branch.</p>
-<p>As documents are improved, continue to update the current release branch,
-e.g. <cite>v5.7.x</cite>, and also merge these changes in to the <cite>dev</cite> branch.  In
-general <cite>dev</cite> should be up to date with the current release branch along
-with perhaps some new documentation for features not in the current
-release.</p>
-<p>Note that the file <cite>conf.py</cite> contains the version number.  Please insure
-that the <cite>dev</cite> branch and current release branch each have the correct
-thing. This can easily get messed up when merging from one branch to the
-other.  One way to help avoid this is to always merge via, e.g.:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">checkout</span> <span class="n">dev</span>
-<span class="n">git</span> <span class="n">merge</span> <span class="n">v5</span><span class="mf">.7</span><span class="o">.</span><span class="n">x</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">ff</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">commit</span>
-</pre></div>
-</div>
-<p>and then check before doing the merge commit to make sure <cite>conf.py</cite> hasn’t
-been improperly changed.  If it has, and that’s the only change to this
-file, you can do:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">reset</span> <span class="n">HEAD</span> <span class="n">conf</span><span class="o">.</span><span class="n">py</span>
-<span class="n">git</span> <span class="n">checkout</span> <span class="n">conf</span><span class="o">.</span><span class="n">py</span>
-</pre></div>
-</div>
-<p>and check that it’s correct before committing via e.g.:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">commit</span> <span class="o">-</span><span class="n">m</span> <span class="s2">"merged recent v5.7.x changes into dev"</span>
-</pre></div>
-</div>
+<p>This guide covers building, checking and publishing the Clawpack
+documentation and gallery.  For the release procedure as a whole, see
+<a class="reference internal" href="howto_release.html#howto-release"><span class="std std-ref">Guide for doing a Clawpack release</span></a>.  Both guides live in the
+<a class="reference external" href="https://github.com/clawpack/doc">clawpack/doc</a> repository as
+<cite>doc/howto_doc.rst</cite> and <cite>doc/howto_release.rst</cite>, and its <cite>README.md</cite> links
+to them.</p>
+<p>The <cite>clawpack/doc</cite> repository is not included in the Clawpack distribution
+and must be cloned separately, normally into <cite>$CLAW/doc</cite>.  The main
+documentation sources are in <cite>$CLAW/doc/doc</cite> and the gallery in
+<cite>$CLAW/doc/gallery</cite>; these are two separate Sphinx projects.</p>
+<section id="quick-reference">
+<span id="howto-doc-tasks"></span><h2>Quick reference<a class="headerlink" href="#quick-reference" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>I want to…</p></th>
+<th class="head"><p>See</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Set up an environment that can build the docs</p></td>
+<td><p><a class="reference internal" href="#howto-doc-env"><span class="std std-ref">Setting up a build environment</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Preview my edit locally</p></td>
+<td><p><a class="reference internal" href="#howto-doc-preview"><span class="std std-ref">Previewing a change (single version)</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Check that I have not added Sphinx warnings</p></td>
+<td><p><a class="reference internal" href="#howto-doc-warnings"><span class="std std-ref">Checking for documentation warnings</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Build the whole multiversion site locally</p></td>
+<td><p><a class="reference internal" href="#howto-doc-versions"><span class="std std-ref">Building the multiversion site locally</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Get my change onto www.clawpack.org</p></td>
+<td><p><a class="reference internal" href="#howto-doc-publish"><span class="std std-ref">Publishing to www.clawpack.org</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Update the docs for a new release</p></td>
+<td><p><a class="reference internal" href="howto_release.html#howto-release-doc"><span class="std std-ref">Updating the documentation</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Start a new 5.x series branch</p></td>
+<td><p><a class="reference internal" href="#howto-doc-major"><span class="std std-ref">Starting a new 5.x series</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Update the gallery</p></td>
+<td><p><a class="reference internal" href="#howto-doc-gallery"><span class="std std-ref">Updating the gallery</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What is automated:</strong> every PR to <cite>dev</cite> or the current release branch gets a
+warning check (<cite>.github/workflows/docs.yml</cite>) and a downloadable single-version
+preview (<cite>.github/workflows/docs-publish.yml</cite>).  Every merge to <cite>dev</cite>
+republishes <cite>www.clawpack.org/dev/</cite> with no approval needed.  Everything else
+– the top-level pages, the release version directories and the gallery – is
+published only when a maintainer asks for it.</p>
 </section>
-<section id="configuration-and-style-files">
-<h2>Configuration and style files<a class="headerlink" href="#configuration-and-style-files" title="Link to this heading">¶</a></h2>
-<p>The general look of the documentation and various things that appear on each
-page are controlled by the following files:</p>
-<blockquote>
-<div><ul class="simple">
-<li><p><cite>conf.py</cite> includes the version number, sets the <cite>html_theme</cite>, as well as
-setting paths to extensions and various other sphinx settings.</p></li>
-<li><p><cite>_themes/flask_local/layout.html</cite> determines the menus at the top</p></li>
-<li><p><cite>_static/clawlogo.jpg</cite> is the Clawpack logo put on each page</p></li>
-<li><p><cite>_static/clawicon.ico</cite> is the icon that appears on browser tabs</p></li>
-<li><p><cite>_templates/index.html</cite> contains the main landing page</p></li>
-</ul>
-</div></blockquote>
+<section id="setting-up-a-build-environment">
+<span id="howto-doc-env"></span><h2>Setting up a build environment<a class="headerlink" href="#setting-up-a-build-environment" title="Link to this heading">¶</a></h2>
+<p><cite>autodoc</cite> documents a Clawpack <strong>source tree</strong>, not an installed clawpack (see
+<a class="reference internal" href="#howto-doc-pinned-tree"><span class="std std-ref">The pinned source tree</span></a>), so the build environment must <em>not</em> have
+clawpack installed.  Most local build failures come from this.</p>
+<ol class="arabic">
+<li><p>Start from a shell with no Clawpack environment active: <cite>deactivate</cite> any
+virtualenv or conda env that has clawpack installed (in particular an
+editable <cite>pip install -e</cite>), and <cite>unset PYTHONPATH</cite>.</p></li>
+<li><p>Create a fresh virtualenv and install the pinned toolchain from
+<cite>doc/tools/requirements-docs.txt</cite> (Python 3.12, as CI uses):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/doc
+python3.12 -m venv ~/.venvs/clawdoc
+source ~/.venvs/clawdoc/bin/activate
+pip install -r tools/requirements-docs.txt
+</pre></div>
+</div>
+<p>Do not use <cite>pip install –user</cite> inside a virtualenv; it is refused there.
+<cite>sphinx-multiversion</cite> is in the requirements file, so nothing else needs
+installing.</p>
+</li>
+<li><p>Check that autodoc can import everything from <cite>$CLAW</cite>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">checkenv</span>
+</pre></div>
+</div>
+<p>This reports an installed clawpack shadowing the source tree, a stray
+<cite>PYTHONPATH</cite>, and any module that will not import.</p>
+</li>
+</ol>
 </section>
-<section id="updating-the-docs-for-a-new-release">
-<span id="howto-doc-release"></span><h2>Updating the docs for a new release<a class="headerlink" href="#updating-the-docs-for-a-new-release" title="Link to this heading">¶</a></h2>
-<p>When updating the documentation for a new release, see also
-<a class="reference internal" href="howto_release.html#howto-release-doc"><span class="std std-ref">Updating the documentation</span></a> for a list of necessary changes.</p>
-<p>Before proceeding, first make sure other repositories are checked out to
-master, since some pages now have literalinclude’s that bring in code
-(e.g. setaux_defaults.rst, etc).
-<strong>Note: This is no longer true.</strong></p>
-<p>To create html files from the dev branch only, for example:</p>
+<section id="previewing-a-change-single-version">
+<span id="howto-doc-preview"></span><h2>Previewing a change (single version)<a class="headerlink" href="#previewing-a-change-single-version" title="Link to this heading">¶</a></h2>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/doc
 git checkout dev
 make html
 </pre></div>
 </div>
-<p>The <cite>Makefile</cite> has been modified so that <cite>make html</cite> does this:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sphinx</span><span class="o">-</span><span class="n">build</span> <span class="o">-</span><span class="n">b</span> <span class="n">html</span> <span class="o">.</span> <span class="n">_build1</span><span class="o">/</span><span class="n">html</span>
-</pre></div>
-</div>
-<p>To view the files, point your browser to <cite>$CLAW/doc/doc/_build1/html/index.html</cite></p>
-<p>Note that we suggest using <cite>_build1</cite> when building a single version so this
-can be quickly rebuilt when writing and editing documentation.</p>
+<p>This runs <cite>sphinx-build -b html . _build1/html</cite> on your working tree, against
+whatever <cite>$CLAW</cite> points at.  Open <cite>_build1/html/index.html</cite> in a browser.
+It is fast to rebuild, but it has no version sidebar and is <strong>not</strong>
+publishable; <cite>_build1</cite> is kept separate from the multiversion <cite>_build</cite> so a
+quick build never clobbers it.</p>
+<p>The same build of each PR is attached to its <cite>docs-publish</cite> run as the
+<cite>docs-preview-&lt;PR number&gt;</cite> artifact.</p>
 </section>
 <section id="checking-for-documentation-warnings">
 <span id="howto-doc-warnings"></span><h2>Checking for documentation warnings<a class="headerlink" href="#checking-for-documentation-warnings" title="Link to this heading">¶</a></h2>
 <p>Sphinx does not fail the build on reStructuredText or docstring problems
 (a missing blank line before a list, a bad cross reference, an autodoc import
-issue, and so on).  Historically these warnings were also <em>embedded</em> into the
-rendered HTML as “System Message” boxes (via <cite>keep_warnings = True</cite> in
-<cite>conf.py</cite>) while not being obvious on the command line, so they could slip
-onto the website unnoticed.  <cite>keep_warnings</cite> is now <cite>False</cite>, and the
-following <cite>make</cite> targets let you catch warnings before they are merged.</p>
+issue, and so on), and they are easy to miss on the command line.  The
+following <cite>make</cite> targets catch them before they are merged.</p>
 <p>To fail on any warning that is <strong>new</strong> relative to a committed baseline
 (<cite>tools/doc_warnings_baseline.txt</cite>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/doc
@@ -186,25 +194,30 @@ make checkwarnings
 </pre></div>
 </div>
 <p>This does a full re-parse using the lightweight <cite>dummy</cite> builder (no HTML is
-written) and compares the result against the baseline, which records the
-warnings that already existed when the check was introduced.  Only newly
-introduced warnings cause a non-zero exit, so you can fix the backlog
-gradually without the check going red on unrelated pages.</p>
+written) and compares the result against the baseline.  Only newly
+introduced warnings cause a non-zero exit, so the backlog can be fixed
+gradually.</p>
 <p>If you intentionally add or remove warnings (e.g. after fixing a batch of
 them), regenerate and commit the baseline with <cite>make checkwarnings-update</cite> –
 but see <a class="reference internal" href="#howto-doc-pinned-tree"><span class="std std-ref">The pinned source tree</span></a> first, because it only produces a
 reproducible result in the pinned environment.</p>
-<p>To ignore the baseline entirely and report <strong>every</strong> remaining warning –
-the goal once the backlog has been driven to zero – use:</p>
+<p>To ignore the baseline entirely and report <strong>every</strong> remaining warning:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">checkwarnings</span><span class="o">-</span><span class="n">strict</span>
 </pre></div>
 </div>
 <p>The same check runs in CI (<cite>.github/workflows/docs.yml</cite>) on pull requests to
 <cite>dev</cite> and the current release branch.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>One warning class is never baselined: <cite>autodoc: failed to import</cite> means
+the API pages for those modules come out <strong>empty</strong>.
+<cite>check_doc_warnings.py</cite> reports them separately and fails regardless, and
+<cite>tools/check_built_site.sh</cite> independently asserts that the built <cite>dev</cite>
+API pages contain generated content before anything is published.</p>
+</div>
 <section id="the-pinned-source-tree">
 <span id="howto-doc-pinned-tree"></span><h3>The pinned source tree<a class="headerlink" href="#the-pinned-source-tree" title="Link to this heading">¶</a></h3>
-<p><cite>autodoc</cite> documents a Clawpack <strong>source tree</strong>, not an installed clawpack:
-<cite>conf.py</cite> puts <cite>$CLAW</cite> on <cite>sys.path</cite> and the <cite>clawpack/__init__.py</cite> shim in
+<p><cite>conf.py</cite> puts <cite>$CLAW</cite> on <cite>sys.path</cite>, and the <cite>clawpack/__init__.py</cite> shim in
 the <cite>clawpack/clawpack</cite> super-repo maps <cite>clawpack.geoclaw</cite> onto
 <cite>geoclaw/src/python/geoclaw</cite>, and so on.  So the set of warnings depends on
 which Clawpack you are pointing at as much as on the docs themselves, and two
@@ -217,25 +230,16 @@ at exact versions.</p>
 </dd>
 </dl>
 <p><cite>make claw-pin</cite> clones the second into <cite>$CLAW/doc/.claw-pin</cite> (borrowing
-objects from your own checkouts, so it takes seconds), and <cite>$CLAW</cite> selects
-it.  Regenerate the baseline against both, in a virtualenv with <strong>no</strong>
-clawpack installed:</p>
+objects from your own checkouts, so it takes seconds), and setting <cite>CLAW</cite>
+selects it.  To regenerate the baseline, in the environment from
+<a class="reference internal" href="#howto-doc-env"><span class="std std-ref">Setting up a build environment</span></a>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/doc
-python -m venv /tmp/docvenv &amp;&amp; /tmp/docvenv/bin/pip install -r tools/requirements-docs.txt
-PATH=/tmp/docvenv/bin:$PATH make claw-pin
-PATH=/tmp/docvenv/bin:$PATH CLAW=$(cd ../.claw-pin &amp;&amp; pwd) make checkwarnings-update
+make claw-pin
+CLAW=$(cd ../.claw-pin &amp;&amp; pwd) make checkwarnings-update
 </pre></div>
 </div>
 <p>Then commit <cite>tools/doc_warnings_baseline.txt</cite>.  <cite>checkwarnings-update</cite>
-refuses to run against a tree that does not match the pin, because that is
-exactly how the baseline once filled up with one laptop’s absolute paths.</p>
-<p>A fresh virtualenv matters: an editable or pip-installed clawpack registers a
-meta-path finder that shadows the source tree whatever <cite>sys.path</cite> says.
-<cite>make checkenv</cite> reports that, and every other reason autodoc might not be
-able to import what the docs reference:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">checkenv</span>
-</pre></div>
-</div>
+refuses to run against a tree that does not match the pin.</p>
 <p>To bump the pinned Clawpack, edit <cite>tools/clawpack-ref.txt</cite> and repeat the
 regeneration above in the same commit.</p>
 </section>
@@ -255,12 +259,7 @@ nothing at all: <cite>storm_module.html</cite> came out empty on every release o
 (borrowing objects from your checkouts, so all of them take about a minute),
 and <cite>ext/clawpack_source.py</cite> swaps the right one onto <cite>sys.path</cite> as each
 version starts.  <cite>$CLAW_VERSION_TREES</cite> points the build at trees somewhere
-else.  So a full local multiversion build is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>make claw-pin
-make claw-releases
-CLAW=$(cd ../.claw-pin &amp;&amp; pwd) make versions-publish
-</pre></div>
-</div>
+else.</p>
 <p>Three checks keep this honest:</p>
 <ul class="simple">
 <li><p><cite>make check-versions</cite> fails if a built release has no row in
@@ -272,304 +271,297 @@ which imports fine and documents nothing.)</p></li>
 <li><p>The publish workflow’s <cite>stage</cite> summary lists every page that loses API
 entries compared with the published site, before anyone approves a publish.</p></li>
 </ul>
-<p>When cutting a release, add its row to <cite>tools/clawpack-release-refs.txt</cite> (see
-<a class="reference internal" href="howto_release.html#howto-release-doc"><span class="std std-ref">Updating the documentation</span></a>).  Releases before 5.8 import the <cite>imp</cite> module, which
-Python 3.12 removed; <cite>ext/clawpack_source.py</cite> provides the one function they
-use.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>One warning class is never baselined, however long it has been present:
-<cite>autodoc: failed to import</cite> means the API pages for those modules come out
-<strong>empty</strong>, which no baseline should be allowed to hide.
-<cite>check_doc_warnings.py</cite> reports them separately and fails regardless, and
-<cite>tools/check_built_site.sh</cite> independently asserts that the built <cite>dev</cite>
-API pages contain generated content before anything is published.</p>
-</div>
-<p><strong>Possible future enhancements:</strong></p>
-<ul class="simple">
-<li><p>Extend the same warning check to the separate <cite>gallery</cite> Sphinx project
-(<cite>$CLAW/doc/gallery</cite>), which first requires running the examples that
-generate its figures.</p></li>
-<li><p>Turn off <cite>keep_warnings</cite> in <cite>gallery/conf.py</cite> and <cite>doc/pyclaw/conf.py</cite>
-(used only for standalone pyclaw builds) for consistency.</p></li>
-<li><p>Once the baseline is empty, switch CI to <cite>make checkwarnings-strict</cite> and
-optionally enable nitpicky (<cite>-n</cite>) cross-reference checking.</p></li>
-<li><p>Migrate off <cite>sphinx-multiversion</cite>, which is unmaintained and pins the
-toolchain to <cite>sphinx &lt; 9</cite> (it calls <cite>Config.read()</cite> positionally, and Sphinx
-9.0 made those arguments keyword-only).  This bound lives in
-<cite>tools/requirements-docs.txt</cite>.</p></li>
-<li><p>Restore <cite>v5.1.x</cite>–<cite>v5.6.x</cite> to the multiversion build, or formally retire
-them.  Their <cite>conf.py</cite> refers to a <cite>plot_directive</cite> extension that no longer
-resolves, so <cite>sphinx-multiversion</cite> skips them and only their long-published
-HTML remains on the site.</p></li>
-</ul>
+<p>Releases before 5.8 import the <cite>imp</cite> module, which Python 3.12 removed;
+<cite>ext/clawpack_source.py</cite> provides the one function they use.</p>
 </section>
 </section>
-<section id="to-generate-docs-including-previous-versions">
-<h2>To generate docs including previous versions<a class="headerlink" href="#to-generate-docs-including-previous-versions" title="Link to this heading">¶</a></h2>
-<p>If you have just done a new major release, first see <a class="reference internal" href="#howto-doc-major"><span class="std std-ref">Updating for a new major version</span></a>
-below.</p>
-<p>The instructions below make webpages that list v5.7.x, v5.8.x, etc. and allow
-viewing docs that may be more relevant to a previous version of Clawpack.</p>
-<p>This should be done when you are close to pushing changes to the website,
-otherwise the above approach works fine and shows the current state of the
-documentation based on files in your working directory.</p>
-<p>This can take longer since it rebuilds pages for all versions.</p>
-<p>As of v5.7.x, we are now using
-<a class="reference external" href="https://holzhaus.github.io/sphinx-multiversion/master/index.html">sphinx-multiversion</a>
-instead of
-<a class="reference external" href="https://github.com/sphinx-contrib/sphinxcontrib-versioning">sphinxcontrib-versioning</a>.</p>
-<p>To make pages that show previous Clawpack versions, first install
-<a class="reference external" href="https://holzhaus.github.io/sphinx-multiversion/master/index.html">sphinx-multiversion</a>.</p>
-<p>Insure that any changes you want to show up in multiversion docs has been
-committed to some branch (normally <cite>dev</cite> if you have been adding something new).</p>
-<p>And then do this:</p>
+<section id="building-the-multiversion-site-locally">
+<span id="howto-doc-versions"></span><h2>Building the multiversion site locally<a class="headerlink" href="#building-the-multiversion-site-locally" title="Link to this heading">¶</a></h2>
+<p>This builds what www.clawpack.org shows: the current release at the top
+level, plus <cite>dev/</cite>, <cite>v5.13.x/</cite>, … each with a version sidebar.  You do not
+need it to publish (CI does the same build; see <a class="reference internal" href="#howto-doc-publish"><span class="std std-ref">Publishing to www.clawpack.org</span></a>),
+but it is the way to check a change that affects several versions, or to
+reproduce a CI failure.</p>
+<p><cite>sphinx-multiversion</cite> builds from committed git refs, never your working
+tree, so commit what you want to see first.  Then, in the environment from
+<a class="reference internal" href="#howto-doc-env"><span class="std std-ref">Setting up a build environment</span></a>, run these <strong>in this order</strong>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/doc
-make versions-publish
+git fetch upstream --tags            # all v5.*.x tags must exist locally
+git branch v5.14.x upstream/v5.14.x  # only if you have never checked it out
+make claw-pin                        # 1. dev's source tree
+make claw-releases                   # 2. one source tree per release
+CLAW=$(cd ../.claw-pin &amp;&amp; pwd) make versions-publish   # 3. build + promote
 </pre></div>
 </div>
-<p>That single target does the whole job: a clean multiversion build followed by
-the promotion step described below.  It is equivalent to:</p>
+<p>Step 2 must come before step 3: without the release trees,
+<cite>make check-versions</cite> (which <cite>make versions</cite> runs first) stops with a list of
+what is missing.  Expect several minutes; add <cite>SPHINXOPTS=–jobs=auto</cite> to
+build in parallel.</p>
+<p><cite>make versions-publish</cite> is equivalent to:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">clean</span><span class="o">-</span><span class="n">versions</span>      <span class="c1"># rm -rf _build</span>
-<span class="n">make</span> <span class="n">versions</span>            <span class="c1"># sphinx-multiversion . _build/html</span>
+<span class="n">make</span> <span class="n">versions</span>            <span class="c1"># check-versions, then sphinx-multiversion . _build/html</span>
 <span class="n">make</span> <span class="n">versions</span><span class="o">-</span><span class="n">promote</span>    <span class="c1"># python tools/promote_latest.py _build/html</span>
 </pre></div>
 </div>
-<p>To view the result, point your browser to <cite>_build/html/index.html</cite>, which is
-the current release, and from there you should be able to navigate to other
-versions.</p>
-<p>Unlike <cite>sphinxcontrib-versioning</cite>, this uses your local branches and tags
-rather than the versions on Github.  It lists two branches under “Latest
-Versions” and the whitelisted tags as “Older Versions”.  The branches are set
-to <cite>dev</cite> and the most recent version, by this line of <cite>conf.py</cite>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">smv_branch_whitelist</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'^(dev|v5\.14\.x)$'</span>
-</pre></div>
-</div>
-<p>This should be updated for a new version, along with <cite>smv_latest_version</cite>.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p><cite>sphinx-multiversion</cite> only considers <strong>local</strong> branches and tags
-(<cite>refs/heads/*</cite> and <cite>refs/tags/*</cite>); it ignores remote-tracking refs such as
-<cite>clawpack/v5.14.x</cite> unless <cite>smv_remote_whitelist</cite> is set.  If you have never
-checked out the release branch, it will be missing from your build – and
-because it is <cite>smv_latest_version</cite>, the site would end up with no top-level
-pages at all.  It also silently skips any ref whose <cite>conf.py</cite> fails to
-load.  <cite>make versions</cite> therefore runs a pre-flight check first:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">make</span> <span class="n">check</span><span class="o">-</span><span class="n">versions</span>
-</pre></div>
-</div>
-<p>which reports exactly which versions will be built and prints the
-<cite>git branch</cite> command for anything missing.  Tags <cite>v5.1.x</cite> through <cite>v5.6.x</cite>
-are known not to build with a current Sphinx (their <cite>conf.py</cite> refers to a
-<cite>plot_directive</cite> extension that no longer resolves); they are listed in
-<cite>KNOWN_UNBUILDABLE</cite> in <cite>tools/check_versions.py</cite>, and their already
-published HTML is left untouched by the deployment step.</p>
-</div>
-<section id="why-the-promote-step-is-needed">
-<h3>Why the promote step is needed<a class="headerlink" href="#why-the-promote-step-is-needed" title="Link to this heading">¶</a></h3>
-<p><cite>_build/html</cite> contains a subdirectory for each version, but immediately after
-<cite>make versions</cite> there are no <cite>.html</cite> files in its top level.  For the Clawpack
-webpage we need to:</p>
-<ul class="simple">
-<li><p>Copy the files from the current version to the top level so that
-navigating to <a class="reference external" href="http://www.clawpack.org/installing.html">http://www.clawpack.org/installing.html</a>,
-for example, goes to the current version of this document.</p></li>
-<li><p>Fix the links in the sidebars of each of these <cite>.html</cite> files so that clicking
-on <cite>dev</cite>, for example, takes you to <a class="reference external" href="http://www.clawpack.org/dev/installing.html">http://www.clawpack.org/dev/installing.html</a></p></li>
-</ul>
-<p><cite>make versions-promote</cite> does both, via <cite>tools/promote_latest.py</cite>.  This used to
-be a manual <cite>cp -r v5.7.x/* .</cite> plus <cite>python ../../fix_links_top_level.py</cite>; the
-script replaces that because the manual form had to be edited by hand at each
-release, skipped dotfiles (notably <cite>.nojekyll</cite>, without which GitHub Pages
-will not serve <cite>_static</cite>), and only fixed links one or two directories deep.</p>
-<p>You can sanity check the result before deploying:</p>
+<p>Open <cite>_build/html/index.html</cite>, which is the current release.  To check the
+result the way CI does:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc
 ./doc/tools/check_built_site.sh doc/_build/html
 </pre></div>
 </div>
-<p>If you like what you see, you can push back to your fork and then issue a
-pull request to have these changes incorporated into the documentation.</p>
-<p><strong>Note:</strong> We are no longer using <cite>intersphinx</cite> to link the gallery and the
-main doc pages together.   Instead there are hard links to <cite>www.clawpack.org</cite>
-to go from one to the other.  So the old use of
-the environment variable <cite>SPHINX_WEB</cite> is now deprecated.</p>
-</section>
-</section>
-<section id="updating-for-a-new-major-version">
-<span id="howto-doc-major"></span><h2>Updating for a new major version<a class="headerlink" href="#updating-for-a-new-major-version" title="Link to this heading">¶</a></h2>
-<p>When updating a minor version, e.g. from v5.7.0 to v5.7.1, we will continue
-to use the same branch v5.7.x.  You should just make sure the v5.7.x and dev
-are up to date with each other at the time of release.</p>
-<p>When updating to the next major version, e.g. from v5.7.x to v5.8.x, it is
-necessary to do the following:</p>
+<section id="which-versions-get-built">
+<h3>Which versions get built<a class="headerlink" href="#which-versions-get-built" title="Link to this heading">¶</a></h3>
+<p>These lines of <cite>conf.py</cite> choose the versions:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">smv_tag_whitelist</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'^v\d+\.\d+\.x$'</span>          <span class="c1"># tags v5.7.x, v5.8.x, ...</span>
+<span class="n">smv_branch_whitelist</span> <span class="o">=</span> <span class="sa">r</span><span class="s1">'^(dev|v5\.14\.x)$'</span>    <span class="c1"># dev + current release</span>
+<span class="n">smv_latest_version</span> <span class="o">=</span> <span class="s1">'v5.14.x'</span>                 <span class="c1"># promoted to the top level</span>
+</pre></div>
+</div>
+<p><cite>make check-versions</cite> prints exactly which versions will be built and why
+any are missing.  Two traps it guards against:</p>
 <ul class="simple">
-<li><p>Create a new branch v5.8.x from v5.7.x (or dev).</p></li>
-<li><p>Delete branch v5.7.x and replace it with a tag, so that the proper
-versions get included in the documentation when next it is built.</p></li>
+<li><p><cite>sphinx-multiversion</cite> only considers <strong>local</strong> branches and tags; it
+ignores remote-tracking refs such as <cite>upstream/v5.14.x</cite>.  If you have never
+checked out the release branch it is silently dropped – and since it is
+<cite>smv_latest_version</cite>, the site would have no top-level pages.
+<cite>check-versions</cite> prints the <cite>git branch</cite> command to fix it.</p></li>
+<li><p>It silently skips any ref whose <cite>conf.py</cite> fails to load.  Tags <cite>v5.1.x</cite>
+through <cite>v5.6.x</cite> do this with a current Sphinx (their <cite>conf.py</cite> refers to a
+<cite>plot_directive</cite> extension that no longer resolves); they are listed in
+<cite>KNOWN_UNBUILDABLE</cite> in <cite>tools/check_versions.py</cite>, and their published HTML
+is left untouched by publishing.  Any <em>other</em> version dropping out is an
+error.</p></li>
 </ul>
-<p>For example, this could be done as follows:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">checkout</span> <span class="n">v5</span><span class="mf">.7</span><span class="o">.</span><span class="n">x</span>       <span class="c1"># assuming up to date with dev</span>
-<span class="n">git</span> <span class="n">checkout</span> <span class="o">-</span><span class="n">b</span> <span class="n">v5</span><span class="mf">.8</span><span class="o">.</span><span class="n">x</span>    <span class="c1"># create new branch</span>
-<span class="n">git</span> <span class="n">branch</span> <span class="o">-</span><span class="n">d</span> <span class="n">v5</span><span class="mf">.7</span><span class="o">.</span><span class="n">x</span>      <span class="c1"># remove old branch</span>
-<span class="n">git</span> <span class="n">push</span> <span class="n">origin</span> <span class="p">:</span><span class="n">v5</span><span class="mf">.7</span><span class="o">.</span><span class="n">x</span>   <span class="c1"># delete branch on github</span>
-<span class="n">git</span> <span class="n">tag</span> <span class="n">v5</span><span class="mf">.7</span><span class="o">.</span><span class="n">x</span>            <span class="c1"># create new tag</span>
-<span class="n">git</span> <span class="n">push</span> <span class="n">origin</span> <span class="n">v5</span><span class="mf">.8</span><span class="o">.</span><span class="n">x</span>    <span class="c1"># push new branch</span>
-<span class="n">git</span> <span class="n">push</span> <span class="n">origin</span> <span class="o">--</span><span class="n">tags</span>    <span class="c1"># push new tag</span>
-</pre></div>
-</div>
+<p><cite>make versions-promote</cite> (<cite>tools/promote_latest.py</cite>) copies the
+<cite>smv_latest_version</cite> directory to the top level, including dotfiles such as
+<cite>.nojekyll</cite> that GitHub Pages needs, and rewrites the sidebar links there so
+that e.g. <cite>dev</cite> points at <cite>www.clawpack.org/dev/</cite>.</p>
 </section>
-<section id="updating-the-gallery">
-<h2>Updating the gallery<a class="headerlink" href="#updating-the-gallery" title="Link to this heading">¶</a></h2>
-<p>The gallery webpages are now decoupled from the main sphinx pages, and reside
-in <cite>$CLAW/doc/gallery</cite> rather than <cite>$CLAW/doc/doc</cite>.</p>
-<p>To remake the galleries, you need to first run all the examples that produce
-results shown in the galleries.</p>
-<p>For detailed instructions, see <a class="reference external" href="https://github.com/clawpack/doc/blob/dev/gallery/README.md">CLAW/doc/gallery/README.md</a>.</p>
-<p>Then do the following:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/gallery
-make html
-</pre></div>
-</div>
-<p>Note that we don’t track past versions in the gallery.</p>
-<p>Note that <cite>doc/gallery/notebooks.rst</cite> contains pointers to html versions of many
-notebooks, stored in <cite>doc/gallery/_static/notebooks</cite>.  If any notebooks were
-updated for this release, the corresponding html files should be too.
-<em>(We should automate this).</em></p>
 </section>
-<section id="updating-the-webpages">
-<h2>Updating the webpages<a class="headerlink" href="#updating-the-webpages" title="Link to this heading">¶</a></h2>
+<section id="publishing-to-www-clawpack-org">
+<span id="howto-doc-publish"></span><h2>Publishing to www.clawpack.org<a class="headerlink" href="#publishing-to-www-clawpack-org" title="Link to this heading">¶</a></h2>
 <p>The html files live in the repository
-<a class="reference external" href="https://github.com/clawpack/clawpack.github.com">clawpack/clawpack.github.com</a>
-which causes them to show up on the web at
-<a class="reference external" href="http://clawpack.github.io">http://clawpack.github.io</a>.</p>
+<a class="reference external" href="https://github.com/clawpack/clawpack.github.com">clawpack/clawpack.github.com</a>, served by GitHub Pages
+at <a class="reference external" href="http://www.clawpack.org">www.clawpack.org</a>.  The file
+<cite>extra_files/CNAME</cite>, together with the DNS settings for the domain, makes
+<cite>clawpack.org</cite>, <cite>www.clawpack.com</cite> and <cite>clawpack.github.io</cite> all resolve
+there.</p>
 <section id="publishing-with-github-actions-preferred">
 <span id="howto-doc-publish-ci"></span><h3>Publishing with GitHub Actions (preferred)<a class="headerlink" href="#publishing-with-github-actions-preferred" title="Link to this heading">¶</a></h3>
-<p><cite>.github/workflows/docs-publish.yml</cite> does the build and the push for you.
-Pushing documentation changes to <cite>dev</cite> refreshes <cite>www.clawpack.org/dev/</cite>
-automatically; a full-site publish (all versions plus the top-level pages) is
-run on demand from the Actions tab via <strong>Run workflow</strong>, choosing:</p>
+<p><cite>.github/workflows/docs-publish.yml</cite> does the build and the push.</p>
+<p><strong>A change on dev:</strong> merge the PR.  <cite>www.clawpack.org/dev/</cite> is republished
+automatically within a few minutes.  Nothing else to do.</p>
+<p><strong>The top-level pages or a release version</strong> (e.g. after a release, or
+after merging a fix into the release branch):</p>
+<ol class="arabic">
+<li><p>Make sure the change is on <cite>dev</cite> (and, for the top level, merged into
+the current release branch – see <a class="reference internal" href="#howto-doc-branches"><span class="std std-ref">Git branches and tags</span></a>).</p></li>
+<li><p>On GitHub go to <strong>Actions -&gt; docs-publish -&gt; Run workflow</strong>, choose the
+<cite>dev</cite> branch (deployments are only allowed from <cite>dev</cite>), and set:</p>
 <dl class="simple">
 <dt><cite>scope</cite></dt><dd><p><cite>dry-run</cite> builds and uploads the site as an artifact without writing
 anything; <cite>dev-only</cite> publishes just <cite>dev/</cite>; <cite>full-site</cite> publishes every
 version and the promoted top level.</p>
 </dd>
-<dt><cite>target_branch</cite></dt><dd><p><cite>ci-preview</cite> is a branch of <cite>clawpack.github.com</cite> that GitHub Pages does
-not serve, so you can inspect a real diff without affecting the live site.
-Use <cite>master</cite> only when you mean to publish.</p>
+<dt><cite>target_branch</cite></dt><dd><p><cite>ci-preview</cite> is a branch of <cite>clawpack.github.com</cite> that GitHub Pages
+does not serve, so you can inspect a real diff without affecting the
+live site.  Use <cite>master</cite> only when you mean to publish.</p>
 </dd>
-<dt><cite>prune</cite></dt><dd><p>Off by default.  When on, stale files <em>inside</em> rebuilt version directories
-are deleted.  Nothing outside them is ever removed.</p>
-</dd>
-</dl>
-<p>Publishing runs as two jobs.  <cite>stage</cite> builds the commit that would be pushed
-and shows its diff, the previous site revision and how to roll back in the run
-summary; <cite>push</cite> then pushes exactly that commit.  Which environment gates
-<cite>push</cite> depends on the risk:</p>
-<dl class="simple">
-<dt><cite>docs-dev</cite></dt><dd><p>Dev-only publishes (including every push to <cite>dev</cite>).  No reviewers: the
-sync is additive inside <cite>dev/</cite> and is checked automatically.</p>
-</dd>
-<dt><cite>docs-site</cite></dt><dd><p><cite>full-site</cite> publishes and anything with <cite>prune</cite> on.  Requires a reviewer.
-Read the <cite>stage</cite> summary on the same run page <em>before</em> approving – the
-approval is for that exact commit.</p>
+<dt><cite>prune</cite></dt><dd><p>Off by default.  When on, stale files <em>inside</em> rebuilt version
+directories are deleted.  Nothing outside them is ever removed.</p>
 </dd>
 </dl>
-<p>If <cite>clawpack.github.com</cite> changes between staging and approval, <cite>push</cite> refuses
-and the workflow has to be re-run.</p>
-<p>Both environments hold the <cite>CLAWPACK_SITE_DEPLOY_KEY</cite> secret (the private half
-of a write deploy key on <cite>clawpack.github.com</cite>) and accept deployments from the
-<cite>dev</cite> branch only, so run the workflow from <cite>dev</cite>.</p>
-<p>The gallery is <em>not</em> published by CI – its pages and thumbnails have to be
-generated by running the examples (see <cite>gallery/README.md</cite>), so it stays a
-manual <cite>rsync</cite> as described below.</p>
+</li>
+<li><p>Wait for the <cite>stage</cite> job.  Its run summary shows the diff of the commit
+that would be pushed, the previous site revision, any page that loses API
+entries, and how to roll back.  Read it.</p></li>
+<li><p>Approve the <cite>push</cite> job (environment <cite>docs-site</cite>, which requires a
+reviewer).  It pushes exactly the commit <cite>stage</cite> showed.  If
+<cite>clawpack.github.com</cite> changed in between, <cite>push</cite> refuses and the workflow
+has to be re-run.</p></li>
+</ol>
+<p>Dev-only publishes use the <cite>docs-dev</cite> environment, which has no reviewers:
+they are additive inside <cite>dev/</cite> and checked automatically.  Both
+environments hold the <cite>CLAWPACK_SITE_DEPLOY_KEY</cite> secret (the private half of
+a write deploy key on <cite>clawpack.github.com</cite>).</p>
+<p>The gallery is <em>not</em> published by CI; see <a class="reference internal" href="#howto-doc-gallery"><span class="std std-ref">Updating the gallery</span></a>.</p>
 </section>
 <section id="publishing-by-hand">
 <h3>Publishing by hand<a class="headerlink" href="#publishing-by-hand" title="Link to this heading">¶</a></h3>
-<p>This still works and is the fallback if Actions is unavailable.  First create
-the html files as described above, which should appear in
-<cite>doc/doc/_build/html</cite> and <cite>doc/gallery/_build/html</cite>.</p>
-<p>Commit any changed source files and
-push to <a class="reference external" href="https://github.com/clawpack/doc">clawpack/doc</a>.</p>
-<p>Then do:</p>
+<p>This is the fallback if Actions is unavailable.</p>
+<ol class="arabic">
+<li><p>Build the site as in <a class="reference internal" href="#howto-doc-versions"><span class="std std-ref">Building the multiversion site locally</span></a>, and commit and push any
+changed sources to <cite>clawpack/doc</cite>.</p></li>
+<li><p>Bring your clone of the site up to date:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/clawpack.github.com
 git checkout master
-git pull origin  # make sure you are up to date before doing next steps!
-
-cd $CLAW/doc
-./rsync_doc.sh
+git pull origin
 </pre></div>
 </div>
-<p>If you have updated the gallery, also do:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">./</span><span class="n">rsync_gallery</span><span class="o">.</span><span class="n">sh</span>
-</pre></div>
-</div>
-<p>Both scripts refuse to run if there is no promoted build to copy, and neither
-passes <cite>–delete</cite>: the published site contains many directories that no
-current build produces (<cite>gallery/</cite>, <cite>doxygen/</cite>, <cite>pdf/</cite>, <cite>notebooks/</cite>, the
-<cite>v5.1.x</cite>–<cite>v5.6.x</cite> trees, and more), and deleting them would take down large
-parts of the website.  Set <cite>DRYRUN=1</cite> to see what would be copied.</p>
-<p>Before committing, you can run the same guard CI uses:</p>
+</li>
+<li><p>Copy the build in (<cite>DRYRUN=1</cite> shows what would be copied), and run the
+same guard CI uses:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc
+./rsync_doc.sh
 ./doc/tools/check_published_tree.sh ../clawpack.github.com doc/_build/html
 </pre></div>
 </div>
-<p>Then move to the <cite>clawpack.github.com</cite> repository and
-add and commit any new or changed files.
-All files are needed, so</p>
+<p><cite>rsync_doc.sh</cite> refuses to run without a promoted build, and never deletes:
+the published site has many directories no current build produces
+(<cite>gallery/</cite>, <cite>doxygen/</cite>, <cite>pdf/</cite>, <cite>notebooks/</cite>, the <cite>v5.1.x</cite>–<cite>v5.6.x</cite>
+trees, and more).</p>
+</li>
+<li><p>Commit and push:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/clawpack.github.com
 git add .
+git commit -m "changes from doc commit &lt;hash&gt;"
+git push origin
 </pre></div>
 </div>
-<p>should work.  For the commit message you might want to add the commit
-hash of the most recent commit in $CLAW/doc/doc:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/clawpack.github.com
-git add .
-git commit -m "changes from doc/doc commit &lt;hash&gt;"
-</pre></div>
-</div>
-<p>And finally push to the web:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">push</span> <span class="n">origin</span>
-</pre></div>
-</div>
-<p>which assumes that <cite>origin</cite> is
-<cite>git&#64;github.com:clawpack/clawpack.github.com.git</cite>.</p>
-<p>It may take a few minutes for the updated webpages to appear at
-<a class="reference external" href="http://clawpack.github.io/">http://clawpack.github.io/</a>.</p>
-<p>Note that <a class="reference external" href="http://clawpack.org">http://clawpack.org</a> and <a class="reference external" href="http://www.clawpack.com">http://www.clawpack.com</a>
-should also resolve properly to <a class="reference external" href="http://clawpack.github.io/">http://clawpack.github.io/</a>.
-and that <cite>www.clawpack.org</cite> should appear in the browser address bar.  The
-file <cite>extra_files/CNAME</cite> combined with settings on the domain server
-<cite>godaddy.com</cite> determine this behavior.</p>
+</li>
+</ol>
+<p>It may take a few minutes for the pages to update.</p>
 </section>
+</section>
+<section id="git-branches-and-tags">
+<span id="howto-doc-branches"></span><h2>Git branches and tags<a class="headerlink" href="#git-branches-and-tags" title="Link to this heading">¶</a></h2>
+<p>There are two active <strong>branches</strong> at any time: one for the current release
+series, e.g. <cite>v5.14.x</cite>, and <cite>dev</cite> for documentation of features not yet
+released.  Older series are <strong>tags</strong> (<cite>v5.7.x</cite>, …, <cite>v5.13.x</cite>), one per
+series: changes within a series (5.14.0 to 5.14.1) are assumed small enough
+not to need separate documentation.  (Before v5.7.0 each patch release was
+tagged, e.g. <cite>v5.6.1</cite>.)</p>
+<p>As documents are improved, update <cite>dev</cite> and merge into the current release
+branch as appropriate; <cite>dev</cite> should contain everything in the release branch
+plus documentation of unreleased features.</p>
+<p><cite>conf.py</cite> holds the version number (<cite>version</cite>/<cite>release</cite>), which differs
+between the two branches and is easy to clobber in a merge.  Merge with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">checkout</span> <span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span>
+<span class="n">git</span> <span class="n">merge</span> <span class="n">dev</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">ff</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">commit</span>
+</pre></div>
+</div>
+<p>and check <cite>conf.py</cite> before committing.  If it was changed and that is the
+only change to it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">restore</span> <span class="o">--</span><span class="n">staged</span> <span class="o">--</span><span class="n">worktree</span> <span class="n">conf</span><span class="o">.</span><span class="n">py</span>
+<span class="n">git</span> <span class="n">commit</span> <span class="o">-</span><span class="n">m</span> <span class="s2">"merge recent dev changes into v5.14.x"</span>
+</pre></div>
+</div>
+<section id="starting-a-new-5-x-series">
+<span id="howto-doc-major"></span><h3>Starting a new 5.x series<a class="headerlink" href="#starting-a-new-5-x-series" title="Link to this heading">¶</a></h3>
+<p>For a patch release (e.g. 5.14.0 to 5.14.1) keep using the <cite>v5.14.x</cite> branch;
+just make sure it and <cite>dev</cite> are up to date with each other, and update the
+<cite>v5.14.x</cite> row of <cite>tools/clawpack-release-refs.txt</cite>.</p>
+<p>For a new series (e.g. 5.14.x to 5.15.x):</p>
+<ol class="arabic">
+<li><p>Create the new branch and retire the old one to a tag:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">checkout</span> <span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span>       <span class="c1"># up to date with dev</span>
+<span class="n">git</span> <span class="n">checkout</span> <span class="o">-</span><span class="n">b</span> <span class="n">v5</span><span class="mf">.15</span><span class="o">.</span><span class="n">x</span>
+<span class="n">git</span> <span class="n">tag</span> <span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span> <span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span>    <span class="c1"># tag the old branch tip...</span>
+<span class="n">git</span> <span class="n">branch</span> <span class="o">-</span><span class="n">D</span> <span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span>      <span class="c1"># ...then remove the branch</span>
+<span class="n">git</span> <span class="n">push</span> <span class="n">upstream</span> <span class="n">v5</span><span class="mf">.15</span><span class="o">.</span><span class="n">x</span>
+<span class="n">git</span> <span class="n">push</span> <span class="n">upstream</span> <span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span><span class="p">:</span><span class="n">refs</span><span class="o">/</span><span class="n">tags</span><span class="o">/</span><span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span>
+<span class="n">git</span> <span class="n">push</span> <span class="n">upstream</span> <span class="p">:</span><span class="n">refs</span><span class="o">/</span><span class="n">heads</span><span class="o">/</span><span class="n">v5</span><span class="mf">.14</span><span class="o">.</span><span class="n">x</span>
+</pre></div>
+</div>
+<p>(A branch and a tag with the same name confuse <cite>git</cite>; the explicit
+<cite>refs/…</cite> above avoid ambiguity.)</p>
+</li>
+<li><p>On <cite>v5.15.x</cite>, set <cite>version</cite>/<cite>release</cite> in <cite>conf.py</cite>.</p></li>
+<li><p>On <cite>dev</cite>, in <cite>conf.py</cite>, set <cite>smv_branch_whitelist</cite> to
+<cite>r’^(dev|v5.15.x)$’</cite> and <cite>smv_latest_version</cite> to <cite>‘v5.15.x’</cite>.</p></li>
+<li><p>On <cite>dev</cite>, replace <cite>v5.14.x</cite> with <cite>v5.15.x</cite> in the <cite>branches:</cite> lists of
+<cite>.github/workflows/docs.yml</cite> and <cite>.github/workflows/docs-publish.yml</cite>,
+so PRs to the new release branch are checked.</p></li>
+<li><p>Add the <cite>v5.15.x</cite> row to <cite>tools/clawpack-release-refs.txt</cite>.</p></li>
+<li><p>Run <cite>make check-versions</cite>; it should list <cite>v5.15.x</cite> and <cite>v5.14.x</cite> (now
+a tag) among the versions built.</p></li>
+</ol>
+</section>
+</section>
+<section id="updating-the-gallery">
+<span id="howto-doc-gallery"></span><h2>Updating the gallery<a class="headerlink" href="#updating-the-gallery" title="Link to this heading">¶</a></h2>
+<p>The gallery lives in <cite>$CLAW/doc/gallery</cite>, a separate Sphinx project, and is
+<strong>not</strong> built or published by CI: its pages and thumbnails come from running
+the examples, which is too heavy for CI.  Past versions are not tracked.</p>
+<ol class="arabic">
+<li><p>Run all the examples that produce results shown in the galleries, as
+described in <a class="reference external" href="https://github.com/clawpack/doc/blob/dev/gallery/README.md">$CLAW/doc/gallery/README.md</a>.</p></li>
+<li><p>Build:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc/gallery
+make html
+</pre></div>
+</div>
+</li>
+<li><p>If any notebooks were updated, also update the html versions in
+<cite>gallery/_static/notebooks</cite> that <cite>gallery/notebooks.rst</cite> points to.
+<em>(We should automate this.)</em></p></li>
+<li><p>Publish by hand:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW/doc
+./rsync_gallery.sh
+</pre></div>
+</div>
+<p>then commit and push in <cite>$CLAW/clawpack.github.com</cite> as in the last step
+of publishing by hand above.</p>
+</li>
+</ol>
+</section>
+<section id="configuration-and-style-files">
+<h2>Configuration and style files<a class="headerlink" href="#configuration-and-style-files" title="Link to this heading">¶</a></h2>
+<p>The general look of the documentation is controlled by:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><cite>conf.py</cite>: the version number, <cite>html_theme</cite>, paths to extensions and the
+<cite>sphinx-multiversion</cite> settings.</p></li>
+<li><p><cite>_themes/flask_local/layout.html</cite>: the menus at the top.</p></li>
+<li><p><cite>_static/clawlogo.jpg</cite>: the Clawpack logo on each page.</p></li>
+<li><p><cite>_static/clawicon.ico</cite>: the icon on browser tabs.</p></li>
+<li><p><cite>_templates/index.html</cite>: the main landing page.</p></li>
+</ul>
+</div></blockquote>
+<p>The main docs and the gallery link to each other with hard links to
+<cite>www.clawpack.org</cite> (they no longer use <cite>intersphinx</cite>; the <cite>SPHINX_WEB</cite>
+environment variable is obsolete).</p>
 </section>
 <section id="extra-files-for-webpages-not-built-by-sphinx">
 <span id="extra-files"></span><h2>Extra files for webpages not built by Sphinx<a class="headerlink" href="#extra-files-for-webpages-not-built-by-sphinx" title="Link to this heading">¶</a></h2>
-<p>Any files placed in <cite>$CLAW/doc/doc/extra_files</cite> will be copied verbatim
-(recursively for subdirectories) to the directory
-<cite>$CLAW/doc/doc/_build/html</cite> when Sphinx is used to build the documentation.
-These will be copied to <cite>$CLAW/clawpack.github.com/</cite> when the
-<cite>rsync_clawpack.github.sh</cite> script is run and hence will appear on the
-webpages.</p>
-<p>For example, the file <cite>$CLAW/doc/doc/extra_files/clawdev2013/index.html</cite>
-should appear at <a class="reference external" href="http://www.clawpack.org/clawdev2013/index.html">http://www.clawpack.org/clawdev2013/index.html</a>.</p>
+<p>Any files placed in <cite>$CLAW/doc/doc/extra_files</cite> are copied verbatim
+(recursively) into the built html, and so end up on the website.</p>
+<p>For example, <cite>$CLAW/doc/doc/extra_files/clawdev2013/index.html</cite> appears at
+<a class="reference external" href="http://www.clawpack.org/clawdev2013/index.html">http://www.clawpack.org/clawdev2013/index.html</a>.</p>
 <p>The files in <cite>$CLAW/doc/doc/extra_files/links</cite> provide redirects so that
-links like <a class="reference external" href="http://www.clawpack.org/links/an11">http://www.clawpack.org/links/an11</a> resolve properly to
-webpages on the University of Washington server.  Links of this nature have
-been provided in published paper and some contain large amounts of data that
-have not been copied to Github.</p>
+links like <a class="reference external" href="http://www.clawpack.org/links/an11">http://www.clawpack.org/links/an11</a> resolve to webpages on the
+University of Washington server.  Links of this nature have been given in
+published papers and some point to large amounts of data that have not been
+copied to GitHub.</p>
 </section>
 <section id="pages-from-other-clawpack-repositories">
 <h2>Pages from other clawpack repositories<a class="headerlink" href="#pages-from-other-clawpack-repositories" title="Link to this heading">¶</a></h2>
 <p>Some webpages are created within other clawpack repositories.
-For example, the page <a class="reference external" href="http://www.clawpack.org/geoclawdev-2020/">http://www.clawpack.org/geoclawdev-2020/</a>
-is modified by pushing changes to the master branch of the repository
-<a class="reference external" href="https://github.com/clawpack/geoclawdev-2020">geoclawdev-2020</a>.
-This is configured in that repository, in the <cite>GitHub Pages</cite> section found
-under <cite>Settings</cite>.</p>
-<p>Other repositories that create webpages include:</p>
+For example, <a class="reference external" href="http://www.clawpack.org/geoclawdev-2020/">http://www.clawpack.org/geoclawdev-2020/</a>
+is modified by pushing changes to the master branch of
+<a class="reference external" href="https://github.com/clawpack/geoclawdev-2020">geoclawdev-2020</a>,
+configured under <cite>Settings -&gt; Pages</cite> in that repository.  Others include:</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/clawpack/geoclawdev-2018">geoclawdev-2018</a></p></li>
 <li><p><a class="reference external" href="https://github.com/clawpack/clawdev-2016">clawdev-2016</a></p></li>
+</ul>
+</section>
+<section id="possible-future-enhancements">
+<h2>Possible future enhancements<a class="headerlink" href="#possible-future-enhancements" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Extend the warning check to the <cite>gallery</cite> Sphinx project, which first
+requires running the examples that generate its figures.</p></li>
+<li><p>Turn off <cite>keep_warnings</cite> in <cite>gallery/conf.py</cite> and <cite>doc/pyclaw/conf.py</cite>
+(used only for standalone pyclaw builds) for consistency.</p></li>
+<li><p>Once the warning baseline is empty, switch CI to
+<cite>make checkwarnings-strict</cite> and optionally enable nitpicky (<cite>-n</cite>)
+cross-reference checking.</p></li>
+<li><p>Migrate off <cite>sphinx-multiversion</cite>, which is unmaintained and pins the
+toolchain to <cite>sphinx &lt; 9</cite> (it calls <cite>Config.read()</cite> positionally, and
+Sphinx 9.0 made those arguments keyword-only).  This bound lives in
+<cite>tools/requirements-docs.txt</cite>.</p></li>
+<li><p>Restore <cite>v5.1.x</cite>–<cite>v5.6.x</cite> to the multiversion build, or formally retire
+them.  Only their long-published HTML remains on the site.</p></li>
 </ul>
 </section>
 </section>
@@ -590,27 +582,32 @@ under <cite>Settings</cite>.</p>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">Guide for updating this documentation</a><ul>
-<li><a class="reference internal" href="#git-branches-and-tags">Git branches and tags</a></li>
-<li><a class="reference internal" href="#configuration-and-style-files">Configuration and style files</a></li>
-<li><a class="reference internal" href="#updating-the-docs-for-a-new-release">Updating the docs for a new release</a></li>
+<li><a class="reference internal" href="#quick-reference">Quick reference</a></li>
+<li><a class="reference internal" href="#setting-up-a-build-environment">Setting up a build environment</a></li>
+<li><a class="reference internal" href="#previewing-a-change-single-version">Previewing a change (single version)</a></li>
 <li><a class="reference internal" href="#checking-for-documentation-warnings">Checking for documentation warnings</a><ul>
 <li><a class="reference internal" href="#the-pinned-source-tree">The pinned source tree</a></li>
 <li><a class="reference internal" href="#released-versions-one-source-tree-each">Released versions: one source tree each</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#to-generate-docs-including-previous-versions">To generate docs including previous versions</a><ul>
-<li><a class="reference internal" href="#why-the-promote-step-is-needed">Why the promote step is needed</a></li>
+<li><a class="reference internal" href="#building-the-multiversion-site-locally">Building the multiversion site locally</a><ul>
+<li><a class="reference internal" href="#which-versions-get-built">Which versions get built</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#updating-for-a-new-major-version">Updating for a new major version</a></li>
-<li><a class="reference internal" href="#updating-the-gallery">Updating the gallery</a></li>
-<li><a class="reference internal" href="#updating-the-webpages">Updating the webpages</a><ul>
+<li><a class="reference internal" href="#publishing-to-www-clawpack-org">Publishing to www.clawpack.org</a><ul>
 <li><a class="reference internal" href="#publishing-with-github-actions-preferred">Publishing with GitHub Actions (preferred)</a></li>
 <li><a class="reference internal" href="#publishing-by-hand">Publishing by hand</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#git-branches-and-tags">Git branches and tags</a><ul>
+<li><a class="reference internal" href="#starting-a-new-5-x-series">Starting a new 5.x series</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#updating-the-gallery">Updating the gallery</a></li>
+<li><a class="reference internal" href="#configuration-and-style-files">Configuration and style files</a></li>
 <li><a class="reference internal" href="#extra-files-for-webpages-not-built-by-sphinx">Extra files for webpages not built by Sphinx</a></li>
 <li><a class="reference internal" href="#pages-from-other-clawpack-repositories">Pages from other clawpack repositories</a></li>
+<li><a class="reference internal" href="#possible-future-enhancements">Possible future enhancements</a></li>
 </ul>
 </li>
 </ul>

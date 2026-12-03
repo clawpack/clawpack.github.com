@@ -84,202 +84,285 @@
             
   <section id="guide-for-doing-a-clawpack-release">
 <span id="howto-release"></span><h1>Guide for doing a Clawpack release<a class="headerlink" href="#guide-for-doing-a-clawpack-release" title="Link to this heading">¶</a></h1>
-<p>This is the procedure used to do a new official release of Clawpack.</p>
+<p>This is the procedure for an official release of Clawpack, e.g. <cite>v5.15.0</cite>.
+For building and publishing the documentation itself, see <a class="reference internal" href="howto_doc.html#howto-doc"><span class="std std-ref">Guide for updating this documentation</span></a>.</p>
+<p>Both guides live in the <cite>clawpack/doc</cite> repository as <cite>doc/howto_release.rst</cite>
+and <cite>doc/howto_doc.rst</cite>, and are linked from the repository’s <cite>README.md</cite>
+and from <a class="reference internal" href="developers.html#developers"><span class="std std-ref">Developers’ Guide</span></a>.</p>
+<p>In the commands below, <cite>5.x.x</cite> is the new version, <cite>5.y.y</cite> the previous one,
+and <cite>5.x</cite> the series (the doc branch for the 5.15 series is <cite>v5.15.x</cite>).
+The <cite>upstream</cite> remote is assumed to point at <cite>github.com/clawpack/&lt;repo&gt;</cite>
+(not your fork) and you need push permission there.</p>
+<section id="what-is-automated-and-what-is-not">
+<span id="howto-release-automation"></span><h2>What is automated and what is not<a class="headerlink" href="#what-is-automated-and-what-is-not" title="Link to this heading">¶</a></h2>
+<p>Almost all of a release is done by hand.  The automation is limited to
+checking and publishing:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>How it happens</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Version numbers, release candidate PR, tags</p></td>
+<td><p><strong>Manual</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>Tar file and GitHub release</p></td>
+<td><p><strong>Manual</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>PyPI upload</p></td>
+<td><p><strong>Manual</strong> (<cite>python -m build</cite>, <cite>twine</cite>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Zenodo and OSF archives</p></td>
+<td><p><strong>Manual</strong></p></td>
+</tr>
+<tr class="row-even"><td><p>Release notes page, doc version bumps</p></td>
+<td><p><strong>Manual</strong> (edit <cite>.rst</cite> files)</p></td>
+</tr>
+<tr class="row-odd"><td><p>New doc branch, retire old one to a tag</p></td>
+<td><p><strong>Manual</strong> (git)</p></td>
+</tr>
+<tr class="row-even"><td><p>Check that an install imports everything it ships</p></td>
+<td><p>Automatic: <cite>clawpack/clawpack</cite> CI
+(<cite>installed-imports.yml</cite>) on every PR
+and nightly</p></td>
+</tr>
+<tr class="row-odd"><td><p>Check the doc version set and release source trees</p></td>
+<td><p>Automatic: <cite>make check-versions</cite>, run
+before every multiversion build</p></td>
+</tr>
+<tr class="row-even"><td><p>Build docs for a PR</p></td>
+<td><p>Automatic: <cite>docs.yml</cite> (warnings) and
+<cite>docs-publish.yml</cite> (preview artifact)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Publish <cite>www.clawpack.org/dev/</cite></p></td>
+<td><p>Automatic on every merge to <cite>dev</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>Publish the top-level site and all release versions</p></td>
+<td><p><strong>Manual trigger</strong>: Actions tab, then
+approve (see <a class="reference internal" href="howto_doc.html#howto-doc-publish-ci"><span class="std std-ref">Publishing with GitHub Actions (preferred)</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Gallery</p></td>
+<td><p><strong>Manual</strong>: run examples, build, rsync</p></td>
+</tr>
+<tr class="row-even"><td><p>Apps repository, Docker image</p></td>
+<td><p><strong>Manual</strong></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="release-checklist">
+<span id="howto-release-checklist"></span><h2>Release checklist<a class="headerlink" href="#release-checklist" title="Link to this heading">¶</a></h2>
+<p>Do these in order.  Each step links to its details below.</p>
+<ol class="arabic simple">
+<li><p><a class="reference internal" href="#howto-release-prepare"><span class="std std-ref">Prepare</span></a>: all repos on <cite>master</cite>, up to date
+and clean; run the gallery examples and look at the plots.</p></li>
+<li><p><a class="reference internal" href="#howto-release-version"><span class="std std-ref">Bump the version number</span></a> in
+<cite>clawpack/clawpack</cite> (three files).</p></li>
+<li><p><a class="reference internal" href="#howto-release-rc"><span class="std std-ref">Release candidate</span></a>: PR to <cite>clawpack/clawpack</cite>,
+optionally a pre-release tar file on GitHub.  Repeat until happy.</p></li>
+<li><p><a class="reference internal" href="#howto-release-tarfile"><span class="std std-ref">Final PR and tar file</span></a>: set the full version,
+merge, build the tar file, draft the GitHub release.</p></li>
+<li><p><a class="reference internal" href="#howto-release-tag"><span class="std std-ref">Tag every repository</span></a> with <cite>v5.x.x</cite>.</p></li>
+<li><p><a class="reference internal" href="#howto-release-pypi"><span class="std std-ref">Upload to PyPI</span></a> (test PyPI first).</p></li>
+<li><p><a class="reference internal" href="#howto-release-archive"><span class="std std-ref">Archive on Zenodo and OSF</span></a>; note the new DOI.</p></li>
+<li><p><a class="reference internal" href="#howto-release-doc"><span class="std std-ref">Update the documentation</span></a>: release notes page,
+version numbers, DOI, release-refs row, and for a new 5.x series the new
+doc branch.  Then publish the full site.</p></li>
+<li><p><a class="reference internal" href="#howto-release-gallery"><span class="std std-ref">Rebuild the gallery</span></a> and publish it.</p></li>
+<li><p><a class="reference internal" href="#howto-release-apps"><span class="std std-ref">Update the apps repository</span></a>.</p></li>
+<li><p><a class="reference internal" href="#howto-release-docker"><span class="std std-ref">Update the Docker image</span></a>.</p></li>
+</ol>
+</section>
 <section id="preparation">
-<h2>Preparation<a class="headerlink" href="#preparation" title="Link to this heading">¶</a></h2>
+<span id="howto-release-prepare"></span><h2>Preparation<a class="headerlink" href="#preparation" title="Link to this heading">¶</a></h2>
 <p>Make sure all your subrepositories are up to date and clean:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW
-git co master
+git checkout master
 git pull
 source pull_all.sh  # to make sure all subrepos are up to date
 
 python $CLAW/clawutil/src/python/claw_git_status.py
 </pre></div>
 </div>
-<p>Check the output of this last commands in the files <cite>claw_git_status.txt</cite>
+<p>Check the output of the last command in the files <cite>claw_git_status.txt</cite>
 and <cite>claw_git_diffs.txt</cite> to make sure you don’t have any uncommitted changes.</p>
-<p>Run all the examples as described in <a class="reference external" href="https://github.com/clawpack/doc/blob/master/gallery/README.md">CLAW/doc/gallery/README.md</a>
+<p>Run all the examples as described in <a class="reference external" href="https://github.com/clawpack/doc/blob/dev/gallery/README.md">$CLAW/doc/gallery/README.md</a>
 as required for building the galleries, and check all the resulting plots to
 make sure everything looks correct.</p>
 </section>
 <section id="version-numbers">
-<h2>Version numbers<a class="headerlink" href="#version-numbers" title="Link to this heading">¶</a></h2>
-<p>Change the version number in the following files to the new version number:</p>
+<span id="howto-release-version"></span><h2>Version numbers<a class="headerlink" href="#version-numbers" title="Link to this heading">¶</a></h2>
+<p>Change the version number in these three files in <cite>clawpack/clawpack</cite>:</p>
 <blockquote>
 <div><ul class="simple">
-<li><p><cite>clawpack/clawpack/__init__.py</cite></p></li>
-<li><p><cite>clawpack/setup.py</cite></p></li>
-<li><p><cite>clawpack/pyproject.toml</cite></p></li>
+<li><p><cite>clawpack/__init__.py</cite> (<cite>__version__</cite>; the meson build reads the version
+from here via <cite>metadata.py</cite>)</p></li>
+<li><p><cite>pyproject.toml</cite> (<cite>version</cite>)</p></li>
+<li><p><cite>setup.py</cite> (<cite>MAJOR</cite>, <cite>MINOR</cite>, <cite>MICRO</cite>)</p></li>
 </ul>
 </div></blockquote>
+<p>For a release candidate, use e.g. <cite>5.x.xrc-alpha</cite>; the final PR sets the
+full version.</p>
 </section>
 <section id="release-candidates">
-<h2>Release candidates<a class="headerlink" href="#release-candidates" title="Link to this heading">¶</a></h2>
-<p>Make sure all repositories are checked out to the master branch and are up to
-date with the main Clawpack repositories and clean, as described in the
-preparation step above.</p>
-<p>After following the preparation instructions above, do the following:</p>
+<span id="howto-release-rc"></span><h2>Release candidates<a class="headerlink" href="#release-candidates" title="Link to this heading">¶</a></h2>
+<p>After the preparation and version steps above:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW
-git checkout -b v5.4.1rc-alpha    # change to appropriate name for this rc
+git checkout -b v5.x.xrc-alpha    # change to appropriate name for this rc
 git add -u .
-git commit -m "v5.4.1rc-alpha release candidate"
+git commit -m "v5.x.xrc-alpha release candidate"
 git push &lt;your fork&gt;
 </pre></div>
 </div>
-<p>Then do a PR on <a class="reference external" href="https://github.com/clawpack/clawpack">https://github.com/clawpack/clawpack</a>.</p>
+<p>Then open a PR on <a class="reference external" href="https://github.com/clawpack/clawpack">https://github.com/clawpack/clawpack</a>.  Its
+<cite>installed-imports</cite> check builds and installs the tree as the PR records it and
+imports everything it ships; it must pass.</p>
+<p>You can also build a tar file and draft a GitHub <em>pre-release</em> for the
+candidate, as in the next step, so others can test it.</p>
 </section>
-<section id="create-a-tar-file-and-a-github-release">
-<h2>Create a tar file and a Github release<a class="headerlink" href="#create-a-tar-file-and-a-github-release" title="Link to this heading">¶</a></h2>
-<p>We generally do this step for a release candidate first, and then
-do the same for the final release.  For release candidates, modify the
-version number to include <cite>5.4.1rc-alpha</cite>, for example.</p>
-<p><strong>NOTE:</strong> Once one or more release candidates have been tested, the final
-such PR  should contain a change of the version number in the file
-<cite>$CLAW/setup.py</cite> and in <cite>$CLAW/clawpack/__init__.py</cite> to the full version,
-e.g. <cite>5.4.1</cite>.</p>
+<section id="final-pr-tar-file-and-github-release">
+<span id="howto-release-tarfile"></span><h2>Final PR, tar file and GitHub release<a class="headerlink" href="#final-pr-tar-file-and-github-release" title="Link to this heading">¶</a></h2>
+<p>Once one or more release candidates have been tested, the final PR sets the
+full version number (e.g. <cite>5.x.x</cite>) in the three files above.</p>
 <p>Once the PR has been merged:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW
-git co master
+git checkout master
 git pull
 source pull_all.sh  # to make sure all subrepos are up to date
 </pre></div>
 </div>
-<p>Create tar file (first install <a class="reference external" href="https://github.com/Kentzo/git-archive-all">https://github.com/Kentzo/git-archive-all</a>):</p>
+<p>Create the tar file (first install <a class="reference external" href="https://github.com/Kentzo/git-archive-all">https://github.com/Kentzo/git-archive-all</a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW
 git-archive-all --prefix clawpack-v5.x.x/ clawpack-v5.x.x.tar
 gzip clawpack-v5.x.x.tar
 </pre></div>
 </div>
-<p>(Note: best to use v5.x.x rather than just 5.x.x to be consistent with the
-directory name created if following <a class="reference internal" href="installing_pip.html#installing-pip"><span class="std std-ref">pip install instructions</span></a>.)</p>
-<p>Draft a new release on the webpage
-<a class="reference external" href="https://github.com/clawpack/clawpack/releases">https://github.com/clawpack/clawpack/releases</a>.
-Indicate that it is pre-release if desired.</p>
-<p>As a comment, add text such as:</p>
+<p>(Use <cite>v5.x.x</cite> rather than just <cite>5.x.x</cite> to be consistent with the directory
+name created if following <a class="reference internal" href="installing_pip.html#installing-pip"><span class="std std-ref">pip install instructions</span></a>.)</p>
+<p>Draft a new release at <a class="reference external" href="https://github.com/clawpack/clawpack/releases">https://github.com/clawpack/clawpack/releases</a>,
+marked as a pre-release if appropriate.  As the description, add text such
+as:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Download</span> <span class="n">the</span> <span class="n">clawpack</span><span class="o">-</span><span class="n">v5</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span> <span class="n">file</span> <span class="n">below</span><span class="p">,</span> <span class="ow">not</span> <span class="n">the</span> <span class="n">other</span> <span class="n">tar</span>
-<span class="n">file</span> <span class="n">of</span> <span class="nb">zip</span> <span class="n">file</span><span class="o">.</span> <span class="n">Those</span> <span class="n">only</span> <span class="n">include</span> <span class="n">the</span> <span class="n">top</span><span class="o">-</span><span class="n">level</span> <span class="n">Clawpack</span> <span class="n">directories</span> <span class="ow">and</span>
-<span class="ow">not</span> <span class="nb">all</span> <span class="n">the</span> <span class="n">submodules</span><span class="o">.</span>
+<span class="n">file</span> <span class="ow">or</span> <span class="nb">zip</span> <span class="n">file</span><span class="o">.</span> <span class="n">Those</span> <span class="n">only</span> <span class="n">include</span> <span class="n">the</span> <span class="n">top</span><span class="o">-</span><span class="n">level</span> <span class="n">Clawpack</span> <span class="n">directories</span>
+<span class="ow">and</span> <span class="ow">not</span> <span class="nb">all</span> <span class="n">the</span> <span class="n">submodules</span><span class="o">.</span>
 </pre></div>
 </div>
-<p>Then attach the tar file <cite>clawpack-v5.x.x.tar.gz</cite> to be
-included in the release by using the link “Attach binaries…” before
-finalizing the release.  (You can go back and “Edit release” if necessary.)</p>
+<p>Attach <cite>clawpack-v5.x.x.tar.gz</cite> to the release before publishing it.  (You
+can go back and “Edit release” if necessary.)</p>
 </section>
-<section id="final-release">
-<h2>Final release<a class="headerlink" href="#final-release" title="Link to this heading">¶</a></h2>
-<p>After the release has been finalized, <strong>tag all repositories</strong>.  In the commands
-below, it is assumed the remote <cite>upstream</cite> points to the main Github repos
-(not your fork) and that you have push permission.  Change <cite>5.x.x</cite> to the
-appropriate version number in these commands:</p>
+<section id="tag-all-repositories">
+<span id="howto-release-tag"></span><h2>Tag all repositories<a class="headerlink" href="#tag-all-repositories" title="Link to this heading">¶</a></h2>
+<p>After the release has been published on GitHub, tag every repository:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd $CLAW
-git checkout master; git pull # make sure up to date!
+git checkout master; git pull   # make sure up to date!
 git tag v5.x.x
 git push upstream v5.x.x
 
-cd ../pyclaw
-git checkout master; git pull # make sure up to date!
-git tag v5.x.x
-git push upstream v5.x.x
+for repo in pyclaw classic amrclaw geoclaw clawutil visclaw riemann; do
+    (cd $CLAW/$repo &amp;&amp; git checkout master &amp;&amp; git pull &amp;&amp;
+     git tag v5.x.x &amp;&amp; git push upstream v5.x.x)
+done
 </pre></div>
 </div>
-<p>Do the same in all other repos (classic, amrclaw, geoclaw, clawutil, visclaw,
-riemann).</p>
-<p>Note these tags are used in the documentation for pages like
-<a class="reference internal" href="changes_to_master.html#changes-to-master"><span class="std std-ref">Changes to master since v5.14.0</span></a> which generate diffs between the latest version and
-the current master branch of each repository.</p>
+<p>These tags are used by <a class="reference internal" href="changes_to_master.html#changes-to-master"><span class="std std-ref">Changes to master since v5.14.0</span></a> and the release notes pages,
+which link to GitHub diffs between versions.  The <cite>clawpack/clawpack</cite> tag’s
+commit is also what goes into <cite>tools/clawpack-release-refs.txt</cite> in the doc
+repo (see <a class="reference internal" href="#howto-release-doc"><span class="std std-ref">Updating the documentation</span></a>).</p>
 </section>
 <section id="pypi">
-<h2>Pypi<a class="headerlink" href="#pypi" title="Link to this heading">¶</a></h2>
-<p>To release on the pypi server (for installation via pip) we
-simply build from a clean clone and upload:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">clawpack</span><span class="o">/</span><span class="n">clawpack</span><span class="o">.</span><span class="n">git</span>
+<span id="howto-release-pypi"></span><h2>PyPI<a class="headerlink" href="#pypi" title="Link to this heading">¶</a></h2>
+<p>Build from a clean clone:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">clone</span> <span class="o">--</span><span class="n">recurse</span><span class="o">-</span><span class="n">submodules</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">clawpack</span><span class="o">/</span><span class="n">clawpack</span><span class="o">.</span><span class="n">git</span>
 <span class="n">cd</span> <span class="n">clawpack</span>
-<span class="n">git</span> <span class="n">submodule</span> <span class="n">init</span>
+<span class="n">git</span> <span class="n">checkout</span> <span class="n">v5</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">x</span>
 <span class="n">git</span> <span class="n">submodule</span> <span class="n">update</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="n">build</span> <span class="n">twine</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">build</span>
 </pre></div>
 </div>
-<p>For the last step to work you may need to pip install build.</p>
-<p>To upload to Pypi you need an account there and you must be listed as a
-maintainer of Clawpack.  Then you can update using
-<a class="reference external" href="https://pypi.org/project/twine/">twine</a>.</p>
-<p>You can first upload to the testpypi server for testing:</p>
+<p>To upload you need a PyPI account and must be listed as a maintainer of
+Clawpack.  Upload to the test server first:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">twine</span> <span class="n">upload</span> <span class="o">--</span><span class="n">repository</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">legacy</span><span class="o">/</span> <span class="n">dist</span><span class="o">/*</span>
 </pre></div>
 </div>
-<p>Click the link and check that it looks okay.  You can also test installation via:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>pip3 uninstall clawpack
-pip3 install —no-cache—dir —index-url https://test.pypi.org/simple/ clawpack
+<p>Check that the page looks right and that it installs:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">uninstall</span> <span class="n">clawpack</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">cache</span><span class="o">-</span><span class="nb">dir</span> <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="n">clawpack</span>
 </pre></div>
 </div>
-<p>Once that works, do the real upload to pypi:</p>
+<p>Then do the real upload:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">twine</span> <span class="n">upload</span> <span class="n">dist</span><span class="o">/*</span>
 </pre></div>
 </div>
 </section>
-<section id="zenodo">
-<h2>Zenodo<a class="headerlink" href="#zenodo" title="Link to this heading">¶</a></h2>
-<p>Go to the <a class="reference external" href="https://zenodo.org/">the Zenodo page</a>
-and create a new upload for the latest tar file, following the framework of
-<a class="reference external" href="https://doi.org/10.5281/zenodo.820730">https://doi.org/10.5281/zenodo.820730</a>, for example.  This will issue a new
-DOI, which should be added to the page <cite>$CLAW/doc/doc/releases.rst</cite>.</p>
-<p>Note that the Github repository is not linked to Zenodo for automatic uploading
-on release since that would only archive a zip file of the main <cite>clawpack</cite>
-repository.  Instead we want to archive the tar file containing all
-subrepositories too.</p>
-</section>
-<section id="open-science-framework-osf">
-<h2>Open Science Framework (OSF)<a class="headerlink" href="#open-science-framework-osf" title="Link to this heading">¶</a></h2>
-<p>Go to <a class="reference external" href="https://osf.io/kmw6h/files/">https://osf.io/kmw6h/files/</a> and upload the latest tarfile to the set
-of versions that can be accessed with the single DOI
+<section id="zenodo-and-osf">
+<span id="howto-release-archive"></span><h2>Zenodo and OSF<a class="headerlink" href="#zenodo-and-osf" title="Link to this heading">¶</a></h2>
+<p><strong>Zenodo:</strong> go to <a class="reference external" href="https://zenodo.org/">https://zenodo.org/</a> and create a new upload of the tar
+file, following the framework of <a class="reference external" href="https://doi.org/10.5281/zenodo.820730">https://doi.org/10.5281/zenodo.820730</a>, for
+example.  This issues a new DOI, which goes into <cite>releases.rst</cite> and
+<cite>about.rst</cite> (see <a class="reference internal" href="#howto-release-doc"><span class="std std-ref">Updating the documentation</span></a>).</p>
+<p>The GitHub repository is deliberately <em>not</em> linked to Zenodo: that would only
+archive a zip of the top-level <cite>clawpack</cite> repository, not the tar file with
+all the subrepositories.</p>
+<p><strong>OSF:</strong> upload the tar file to <a class="reference external" href="https://osf.io/kmw6h/files/">https://osf.io/kmw6h/files/</a>, which keeps all
+versions under the single DOI
 <a class="reference external" href="https://doi.org/10.17605/osf.io/kmw6h">10.17605/osf.io/kmw6h</a>.</p>
 </section>
 <section id="updating-the-documentation">
 <span id="howto-release-doc"></span><h2>Updating the documentation<a class="headerlink" href="#updating-the-documentation" title="Link to this heading">¶</a></h2>
-<p>See <a class="reference internal" href="howto_doc.html#howto-doc"><span class="std std-ref">Guide for updating this documentation</span></a> for general instructions on building the documentation
-and galleries using Sphinx, and for how to push changes to Github so they
-show up on the web.</p>
-<p>Note that in the <cite>clawpack/doc</cite> repository there is no <cite>master</cite> branch.
-There should be one corresponding to the latest release and
-also a branch <cite>dev</cite> that has changes since the last release. For a new
-release create a new branch from the <cite>dev</cite> branch with the version number,
-and update <cite>conf.py</cite> for the new version.</p>
-<p>When making changes for a new release, the following pages in the directory
-<cite>$CLAW/doc/doc</cite> need to be updated:</p>
+<p>All of this is in the <cite>clawpack/doc</cite> repository.  Details on building and
+publishing are in <a class="reference internal" href="howto_doc.html#howto-doc"><span class="std std-ref">Guide for updating this documentation</span></a>; the branch model is described in
+<a class="reference internal" href="howto_doc.html#howto-doc-branches"><span class="std std-ref">Git branches and tags</span></a>.</p>
+<p><strong>1. Release notes page</strong> (on <cite>dev</cite>, in <cite>doc/</cite>):</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>A page like <a class="reference internal" href="release_5_4_0.html#release-5-4-0"><span class="std std-ref">v5.4.0 release notes</span></a> needs to be created.  Copy
-<cite>changes_to_master.rst</cite> to <cite>release_5_x_x.rst</cite> for a new release <cite>5.x.x</cite>
-and then change <cite>master</cite> to <cite>5_x_x</cite> in each link to Github, so they have
-the form <cite>v5.4.0…v5.4.1</cite>, for example when going from 5.4.0 to 5.4.1.</p></li>
-<li><p>Add to this page a brief summary of the major changes from the last
-release, using the diffs that show up in <cite>changes_to_master.rst</cite> as a guide.</p></li>
-<li><p>Add and commit this new page, and also add a link to it to the file
-<cite>releases.rst</cite> (to show up in <a class="reference internal" href="releases.html#releases"><span class="std std-ref">Releases of Clawpack and release notes</span></a>).</p></li>
-<li><p>Modify the page <cite>changes_to_master.rst</cite> by replacing the previous version
-number (e.g. <cite>5.y.y</cite>) by the version number of the new release
-(e.g. <cite>5.x.x</cite>) so that links are comparing e.g. <cite>v5.x.x…master</cite></p></li>
-<li><p>Update <cite>releases.rst</cite> to include a link to the new version on Zenodo.
-Also update the bibtex and recommended citation in <cite>about.rst</cite>.</p></li>
-<li><p>Modify several other files to point to the new version number, in particular
-<cite>installing_pip.rst</cite>, <cite>installing_fortcodes.rst</cite>,
-<cite>contents.rst</cite>, <cite>docker_image.rst</cite>.</p></li>
-<li><p>Add a row for the new version to <cite>tools/clawpack-release-refs.txt</cite> naming
-the <cite>clawpack/clawpack</cite> commit of the release tag (and update the row when
-a patch release follows), so its API pages are built from the code it
-shipped.  <cite>make check-versions</cite> fails until the row is there.  See
-<a class="reference internal" href="howto_doc.html#howto-doc-release-trees"><span class="std std-ref">Released versions: one source tree each</span></a>.</p></li>
-<li><p>Modify the main landing page <cite>_templates/index.html</cite> to cite the
-proper version number and DOI.
-(No longer necessary – This page has been changed to be more generic.)</p></li>
-<li><p>Update <cite>conf.py</cite> to the new version number, and also
-<cite>$CLAW/doc/gallery/conf.py</cite>  (For a major release.)</p></li>
+<li><p>Copy <cite>changes_to_master.rst</cite> to <cite>release_5_x_x.rst</cite>, change its label and
+title, and change <cite>master</cite> to <cite>v5.x.x</cite> in each GitHub link so they have the
+form <cite>v5.y.y…v5.x.x</cite>.</p></li>
+<li><p>Add a brief summary of the major changes, using those diffs as a guide.</p></li>
+<li><p>Add it to <cite>releases.rst</cite>, along with the new Zenodo DOI.</p></li>
+<li><p>In <cite>changes_to_master.rst</cite>, replace <cite>5.y.y</cite> by <cite>5.x.x</cite> so that its links
+compare <cite>v5.x.x…master</cite>.</p></li>
 </ul>
 </div></blockquote>
+<p><strong>2. Version numbers and citation:</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p><cite>about.rst</cite>: the bibtex entry and recommended citation (new DOI).</p></li>
+<li><p><cite>installing_pip.rst</cite>, <cite>installing_fortcodes.rst</cite>, <cite>contents.rst</cite>,
+<cite>docker_image.rst</cite>: the version number.</p></li>
+<li><p><cite>conf.py</cite> on the release branch: <cite>version</cite> and <cite>release</cite> (e.g. <cite>5.15</cite> and
+<cite>5.15.x</cite>).  On <cite>dev</cite> these stay <cite>dev</cite>; check that a merge between the two
+branches has not swapped them (see <a class="reference internal" href="howto_doc.html#howto-doc-branches"><span class="std std-ref">Git branches and tags</span></a>).</p></li>
+</ul>
+</div></blockquote>
+<p><strong>3. Release source tree</strong> for the API pages: add (or, for a patch release,
+update) the row for <cite>v5.x</cite> in <cite>tools/clawpack-release-refs.txt</cite>, naming the
+commit of the <cite>v5.x.x</cite> tag in <cite>clawpack/clawpack</cite>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>git -C $CLAW rev-parse v5.x.x^{commit}
+</pre></div>
+</div>
+<p><cite>make check-versions</cite> fails until the row is there.  See
+<a class="reference internal" href="howto_doc.html#howto-doc-release-trees"><span class="std std-ref">Released versions: one source tree each</span></a>.</p>
+<p><strong>4. For a new 5.x series only</strong> (e.g. 5.14.x to 5.15.x): follow
+<a class="reference internal" href="howto_doc.html#howto-doc-major"><span class="std std-ref">Starting a new 5.x series</span></a> to create the <cite>v5.15.x</cite> branch, retire <cite>v5.14.x</cite> to a
+tag, and update <cite>smv_branch_whitelist</cite> and <cite>smv_latest_version</cite> in <cite>conf.py</cite>
+and the branch lists in <cite>.github/workflows/docs.yml</cite> and
+<cite>.github/workflows/docs-publish.yml</cite>.  For a patch release (e.g. 5.14.0 to
+5.14.1) just make sure <cite>dev</cite> and <cite>v5.14.x</cite> are up to date with each other.</p>
+<p><strong>5. Publish:</strong> merge to <cite>dev</cite> (this republishes <cite>dev/</cite> automatically), then
+run a <cite>full-site</cite> publish from the Actions tab so the top-level pages and the
+release’s version directory are rebuilt.  See <a class="reference internal" href="howto_doc.html#howto-doc-publish-ci"><span class="std std-ref">Publishing with GitHub Actions (preferred)</span></a>.</p>
+</section>
+<section id="updating-the-gallery">
+<span id="howto-release-gallery"></span><h2>Updating the gallery<a class="headerlink" href="#updating-the-gallery" title="Link to this heading">¶</a></h2>
+<p>The gallery is not built by CI.  Run the examples, build, and rsync it as
+described in <a class="reference internal" href="howto_doc.html#howto-doc-gallery"><span class="std std-ref">Updating the gallery</span></a>.</p>
 </section>
 <section id="updating-the-apps-repository">
-<h2>Updating the apps repository<a class="headerlink" href="#updating-the-apps-repository" title="Link to this heading">¶</a></h2>
-<p>Ideally all the apps in the <a class="reference internal" href="apps.html#apps"><span class="std std-ref">Clawpack Applications repository</span></a> should be rerun with the new release
+<span id="howto-release-apps"></span><h2>Updating the apps repository<a class="headerlink" href="#updating-the-apps-repository" title="Link to this heading">¶</a></h2>
+<p>Ideally all the apps in <a class="reference internal" href="apps.html#apps"><span class="std std-ref">Clawpack Applications repository</span></a> should be rerun with the new release
 and any issues fixed.  If old apps are modified, add a note to the
 <cite>README.rst</cite> file in the directory that indicates when it was last updated
 and to what release.  Some apps already have a section at the end of this
@@ -293,20 +376,18 @@ file of the form:</p>
 </pre></div>
 </div>
 </section>
-<section id="updating-the-dockerfile">
-<h2>Updating the Dockerfile<a class="headerlink" href="#updating-the-dockerfile" title="Link to this heading">¶</a></h2>
+<section id="updating-the-docker-image">
+<span id="howto-release-docker"></span><h2>Updating the Docker image<a class="headerlink" href="#updating-the-docker-image" title="Link to this heading">¶</a></h2>
 <p>See <a class="reference internal" href="docker_image.html#docker-image"><span class="std std-ref">Docker for Clawpack</span></a> for instructions on using the docker image.</p>
-<p>Note that unlike the tar file for a new release, the docker image includes
-a clone of the <cite>apps</cite> repository, so it would be best to first update that
-repository if necessary.</p>
+<p>Unlike the tar file, the docker image includes a clone of the <cite>apps</cite>
+repository, so update that repository first if necessary.</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>Clone the repository <a class="reference external" href="https://github.com/clawpack/docker-files">https://github.com/clawpack/docker-files</a></p></li>
-<li><p>Make a new <cite>Dockerfile</cite> for the new version by copying an old one
-and changing the version numbers in it.  Make any other changes needed
-for this new release.</p></li>
-<li><p>See the <cite>README.md</cite> file in that repo for instructions on building an
-image and pushing it to dockerhub (which requires push permission).</p></li>
+<li><p>Clone <a class="reference external" href="https://github.com/clawpack/docker-files">https://github.com/clawpack/docker-files</a></p></li>
+<li><p>Make a new <cite>Dockerfile</cite> for the new version by copying an old one and
+changing the version numbers in it, plus any other changes needed.</p></li>
+<li><p>See the <cite>README.md</cite> in that repo for building an image and pushing it to
+Docker Hub (which requires push permission).</p></li>
 </ul>
 </div></blockquote>
 </section>
@@ -328,17 +409,19 @@ image and pushing it to dockerhub (which requires push permission).</p></li>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">Guide for doing a Clawpack release</a><ul>
+<li><a class="reference internal" href="#what-is-automated-and-what-is-not">What is automated and what is not</a></li>
+<li><a class="reference internal" href="#release-checklist">Release checklist</a></li>
 <li><a class="reference internal" href="#preparation">Preparation</a></li>
 <li><a class="reference internal" href="#version-numbers">Version numbers</a></li>
 <li><a class="reference internal" href="#release-candidates">Release candidates</a></li>
-<li><a class="reference internal" href="#create-a-tar-file-and-a-github-release">Create a tar file and a Github release</a></li>
-<li><a class="reference internal" href="#final-release">Final release</a></li>
-<li><a class="reference internal" href="#pypi">Pypi</a></li>
-<li><a class="reference internal" href="#zenodo">Zenodo</a></li>
-<li><a class="reference internal" href="#open-science-framework-osf">Open Science Framework (OSF)</a></li>
+<li><a class="reference internal" href="#final-pr-tar-file-and-github-release">Final PR, tar file and GitHub release</a></li>
+<li><a class="reference internal" href="#tag-all-repositories">Tag all repositories</a></li>
+<li><a class="reference internal" href="#pypi">PyPI</a></li>
+<li><a class="reference internal" href="#zenodo-and-osf">Zenodo and OSF</a></li>
 <li><a class="reference internal" href="#updating-the-documentation">Updating the documentation</a></li>
+<li><a class="reference internal" href="#updating-the-gallery">Updating the gallery</a></li>
 <li><a class="reference internal" href="#updating-the-apps-repository">Updating the apps repository</a></li>
-<li><a class="reference internal" href="#updating-the-dockerfile">Updating the Dockerfile</a></li>
+<li><a class="reference internal" href="#updating-the-docker-image">Updating the Docker image</a></li>
 </ul>
 </li>
 </ul>
