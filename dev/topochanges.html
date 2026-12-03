@@ -85,8 +85,6 @@
 <span id="topochanges"></span><h1>Changes to topo and dtopo handling (planned for v5.15.0)<a class="headerlink" href="#changes-to-topo-and-dtopo-handling-planned-for-v5-15-0" title="Link to this heading">¶</a></h1>
 <p>Many changes are being implemented in the way topo and dtopo
 files are handled, in both the Python tools and the Fortran code.</p>
-<p><strong>Need to rewrite some of this in view of the new `TopoFile` and `DTopoFile`
-classes.</strong></p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Some of this work is still being debugged and code
@@ -104,16 +102,29 @@ but be aware of these warnings.</p>
 <li><p><a class="reference internal" href="topo_order.html#topo-order"><span class="std std-ref">Topography file ordering</span></a></p></li>
 <li><p><a class="reference internal" href="dtopo.html#dtopo"><span class="std std-ref">Moving topography displacement files</span></a></p></li>
 <li><p><a class="reference internal" href="dtopotools_module.html#dtopotools-module"><span class="std std-ref">dtopotools module for moving topography</span></a></p></li>
+<li><p>The file <cite>$CLAW/geoclaw/dev/design/topo_input_roadmap.md</cite></p></li>
 </ul>
 </div>
 <section id="major-changes-to-topo-file-handling">
 <h2>Major changes to topo file handling<a class="headerlink" href="#major-changes-to-topo-file-handling" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div></div></blockquote>
+<p>New Python classes <cite>geoclaw.topotools.TopoFile</cite>
+and <cite>geoclaw.dtopotools.DTopoFile</cite>
+have been introduced to distinguish the files containing data
+about topo or dtopo files
+from the objects of class <cite>geoclaw.topotools.Topography</cite> or
+<cite>geoclaw.dtopotools.DTopography</cite> that are used from Python
+objects that are read in from a file,
+or created by other means. Check the documentation for changes
+to functions (and their arguments) and other attributes now
+available for these four classes.</p>
 <section id="cropping-and-coarsening-or-minor-adjustments-to-a-topo-dem">
 <h3>Cropping and coarsening or minor adjustments to a topo DEM<a class="headerlink" href="#cropping-and-coarsening-or-minor-adjustments-to-a-topo-dem" title="Link to this heading">¶</a></h3>
 <p>In the Fortran GeoClaw code, rather than specifying a list of
 topo files in <cite>setrun.py</cite>, we now list a set of topo grids to
-create in Fortran.
-Each topography grid comes from a particular file, but has
+create in Fortran.</p>
+<p>Each topography grid comes from a particular file, but has
 additional parameters indicating if the DEM in the file should
 be cropped or coarsened to create the topo grid (along with
 other options, such as shifting the longitude by 360 degrees
@@ -163,26 +174,40 @@ Fortran code.
 See <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a>.</p>
 </section>
 </section>
-<section id="copied-from-changes-to-master">
-<h2>Copied from <a class="reference internal" href="changes_to_master.html#changes-to-master"><span class="std std-ref">Changes to master since v5.15.0</span></a><a class="headerlink" href="#copied-from-changes-to-master" title="Link to this heading">¶</a></h2>
-<ul>
-<li><p><strong>Topography preprocessing attributes.</strong>
-<a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a> now supports seven
-preprocessing attributes (<code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>, <code class="docutils literal notranslate"><span class="pre">coarsen</span></code>, <code class="docutils literal notranslate"><span class="pre">buffer</span></code>,
-<code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">x_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">z_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">negate_z</span></code>) that are applied
-automatically when <a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.Topography.read" title="clawpack.geoclaw.topotools.Topography.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a>
-loads a file.  See <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography preprocessing attributes</span></a> for the full table
-and <a class="reference internal" href="topotools.html#topotools"><span class="std std-ref">Python tools for working with topo and dtopo</span></a> for usage examples and operation order.</p></li>
+<section id="copied-from-release-5-15-0">
+<h2>Copied from <a class="reference internal" href="release_5_15_0.html#release-5-15-0"><span class="std std-ref">v5.15.0 release notes</span></a><a class="headerlink" href="#copied-from-release-5-15-0" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Specifying topo or dtopo operations in setrun.</strong>
+Rather than having to preprocess DEMs to create topofiles that are cropped,
+subsampled, or otherwise modified before passing them to the GeoClaw Fortran
+code, many operations can now be specified in <cite>setrun.py</cite>. In addition to
+still supporting adding lists of the form <cite>[topo_type, topo_path]</cite> to
+<cite>rundata.topo_data</cite> in <cite>setrun.py</cite>, it is now possible to add objects of
+class <cite>geoclaw.topotools.TopoFile</cite> that have attributes <cite>topo_type</cite> and <cite>topo_path</cite> but also several others: <cite>crop_extent</cite>, <cite>coarsen</cite>, <cite>buffer</cite>,
+<cite>align</cite>, <cite>x_shift</cite> (e.g. to shift longitude by 360 from W to E), <cite>z_shift</cite>,
+and <cite>negate_z</cite>.  These control how the data is processed as it is read in
+to Python, and also how it will be processed as it is read into the Fortran
+code when these are specified in <cite>setrun.py</cite>. Objects of class
+<cite>geoclaw.dtopotools.DTopoFile</cite> support a subset of these attributes.
+See the documentation and <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography preprocessing attributes</span></a>.</p></li>
+<li><p><strong>NetCDF support.</strong>
+NetCDF versions of topo files or dtopo files can now be read directly
+in Fortran (if you have netCDF properly installed), by specifying
+<cite>topo_type==4</cite> or <cite>dtopo_type==4</cite> respectively.  Python objects of class
+<cite>geoclaw.topotools.Topography</cite> or <cite>geoclaw.dtopotools.DTopography</cite> can
+also be written out in this format.</p></li>
 <li><p><strong>CF-aware NetCDF reading.</strong>
 NetCDF topography files (<code class="docutils literal notranslate"><span class="pre">topo_type=4</span></code>) are now read via
 <a class="reference internal" href="netcdf_utils_module.html#clawpack.geoclaw.netcdf_utils.TopoInspector" title="clawpack.geoclaw.netcdf_utils.TopoInspector"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopoInspector</span></code></a>, which auto-detects
-coordinate variable names using CF conventions (<code class="docutils literal notranslate"><span class="pre">standard_name</span></code>, <code class="docutils literal notranslate"><span class="pre">axis</span></code>,
+coordinate variable names using
+<a class="reference external" href="https://cfconventions.org/">Climate and Forecast (CF) Conventions</a>
+(<code class="docutils literal notranslate"><span class="pre">standard_name</span></code>, <code class="docutils literal notranslate"><span class="pre">axis</span></code>,
 and common fallback names).  Files with non-standard coordinate names and
 non-standard dimension orders are handled automatically.
 <a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.Topography.read_header" title="clawpack.geoclaw.topotools.Topography.read_header"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read_header()</span></code></a> also uses CF
 detection for type-4 files, enabling a lazy-load pattern where coordinates
 are available without loading the elevation array.
-See <a class="reference internal" href="topotools.html#topotools"><span class="std std-ref">Python tools for working with topo and dtopo</span></a> for an example.</p></li>
+See <a class="reference internal" href="topotools.html#topotools"><span class="std std-ref">Python tools for working with topo and dtopo</span></a> for an example.  Units are also supported.</p></li>
 <li><p><strong>Python-owned priority ordering.</strong>
 Topography files in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> are now sorted entirely in Python by
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">_compute_priority_order()</span></code>
@@ -192,20 +217,12 @@ is assigned rank 1 (highest priority) by Fortran, with no Fortran-side
 sorting.  <code class="docutils literal notranslate"><span class="pre">rundata.topo_data.override_order</span> <span class="pre">=</span> <span class="pre">True</span></code> preserves
 user-specified list order; when used, the finest (highest-resolution) file
 should be listed last.  See <a class="reference internal" href="topo_order.html#topo-order"><span class="std std-ref">Topography file ordering</span></a>.</p></li>
-<li><p><strong>topo_type=1 deprecated.</strong>
-Reading and writing <code class="docutils literal notranslate"><span class="pre">topo_type=1</span></code> (<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span></code> one-point-per-line ASCII)
-now emit a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>.  Setting any preprocessing attribute
-before reading a type-1 file raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>.  To convert:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span> <span class="o">=</span> <span class="n">Topography</span><span class="p">()</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s1">'old.tt1'</span><span class="p">,</span> <span class="n">topo_type</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># gives DeprecationWarning</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'new.tt2'</span><span class="p">,</span> <span class="n">topo_type</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-</pre></div>
-</div>
-</li>
 <li><p><strong>New</strong> <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> <strong>format.</strong>
-Each per-file block in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> now contains 9 lines (up from 2),
-recording all preprocessing attributes.  See <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data File Format</span></a> for
-the complete format specification.</p></li>
+Each per-file block in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> now contains several lines
+recording all preprocessing attributes.  If a topofile is used more than
+once (e.g. with different <cite>crop_extent</cite> or <cite>coarsen</cite> parameters),
+then the file appears more than once in <cite>topo.data</cite>.
+See <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data File Format</span></a> for the complete format specification.</p></li>
 <li><p><strong>dtopo NetCDF (</strong><code class="docutils literal notranslate"><span class="pre">dtopo_type=4</span></code><strong>).</strong>
 <a class="reference internal" href="dtopotools_module.html#clawpack.geoclaw.dtopotools.DTopography" title="clawpack.geoclaw.dtopotools.DTopography"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopography</span></code></a> reads and writes
 CF-compliant NetCDF dtopo files.  The optional <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> attribute
@@ -254,7 +271,7 @@ xarray’s extension-based engine guessing would not recognize.</p></li>
 <li><a class="reference internal" href="#id1">NetCDF file handling</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#copied-from-changes-to-master">Copied from <span class="xref std std-ref">changes_to_master</span></a></li>
+<li><a class="reference internal" href="#copied-from-release-5-15-0">Copied from <span class="xref std std-ref">release_5_15_0</span></a></li>
 </ul>
 </li>
 </ul>

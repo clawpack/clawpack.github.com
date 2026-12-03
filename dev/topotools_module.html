@@ -99,49 +99,137 @@ See <a class="reference internal" href="topochanges.html#topochanges"><span clas
 </div>
 <section id="preprocessing-attributes">
 <h2>Preprocessing attributes<a class="headerlink" href="#preprocessing-attributes" title="Link to this heading">¶</a></h2>
-<p><a class="reference internal" href="#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a> objects support seven
-preprocessing attributes that are applied automatically by
-<a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.read" title="clawpack.geoclaw.topotools.Topography.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a> in this order:</p>
+<p>Class <a class="reference internal" href="#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a> objects are used to store
+topography arrays within Python.</p>
+<p>The new class <code class="xref py py-class docutils literal notranslate"><span class="pre">TopoFile</span></code> has been
+introduced in v5.15.0 to contain information that should be used when
+reading a topofile into Python.  This class can also be used within <cite>setrun.py</cite>
+to specify how a file should be read into the Fortran GeoClaw code, and
+what preprocessing should be applied before allocating Fortran arrays and
+actually storing the <em>topography grid</em> that will be used for setting
+topography values in computational cells.  Examples of both usages are
+given below.</p>
+<p>The <cite>TopoFile</cite> class supports seven
+preprocessing attributes that are applied automatically when the file is read,
+in this order:</p>
 <ol class="arabic simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">negate_z</span></code> — flip sign of Z (independent of <code class="docutils literal notranslate"><span class="pre">topo_type</span> <span class="pre">&lt;</span> <span class="pre">0</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">negate_z</span></code> — flip sign of Z
+(independent of the old <code class="docutils literal notranslate"><span class="pre">topo_type</span> <span class="pre">&lt;</span> <span class="pre">0</span></code> kludge).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">z_shift</span></code> — add a constant to all non-missing Z values.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">x_shift</span></code> — add a constant to all x coordinates.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>, <code class="docutils literal notranslate"><span class="pre">buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">coarsen</span></code> — crop and subsample
-via <a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.crop" title="clawpack.geoclaw.topotools.Topography.crop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">crop()</span></code></a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>, <code class="docutils literal notranslate"><span class="pre">buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">coarsen</span></code> — crop and subsample,
+similar to what is done by
+<a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.crop" title="clawpack.geoclaw.topotools.Topography.crop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">crop()</span></code></a>.</p></li>
 </ol>
-<p>Set them before calling <code class="docutils literal notranslate"><span class="pre">read()</span></code>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">clawpack.geoclaw.topotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">Topography</span>
+<p>Set them before calling <code class="docutils literal notranslate"><span class="pre">read()</span></code>, e.g.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">clawpack.geoclaw</span><span class="w"> </span><span class="kn">import</span> <span class="n">topotools</span>
 
-<span class="n">topo</span> <span class="o">=</span> <span class="n">Topography</span><span class="p">()</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">crop_extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">100.</span><span class="p">,</span> <span class="o">-</span><span class="mf">60.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">50.</span><span class="p">]</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">coarsen</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">z_shift</span> <span class="o">=</span> <span class="mf">10.0</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s1">'bathymetry.nc'</span><span class="p">,</span> <span class="n">topo_type</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">topofile</span> <span class="o">=</span> <span class="n">topotools</span><span class="o">.</span><span class="n">TopoFile</span><span class="p">()</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="s1">'bathymetry.nc'</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">topo_type</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">crop_extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">100.</span><span class="p">,</span> <span class="o">-</span><span class="mf">60.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">50.</span><span class="p">]</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">coarsen</span> <span class="o">=</span> <span class="mi">2</span>     <span class="c1"># subsample original grid resolution</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">z_shift</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># adjust sea level</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">x_shift</span> <span class="o">=</span> <span class="mi">360</span>   <span class="c1"># convert to Longitude E</span>
+<span class="n">topo</span> <span class="o">=</span> <span class="n">topofile</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
 </pre></div>
 </div>
+<p>This will create a new object <cite>topo</cite> of class
+<a class="reference internal" href="#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a>.
+This object will have attributes appropriate to the actual topography array
+<cite>topo.Z</cite> (with coordinates <cite>topo.X</cite> and <cite>topo.Y</cite>).  In particular:</p>
+<ul class="simple">
+<li><p><cite>topo.extent</cite> will be the extent of the based on <cite>topo.X</cite> and <cite>topo.Y</cite>,
+possibly <cite>[260, 300, 10, 50]</cite> (since longitude was shifted by 360 degrees),
+or slightly smaller, depending on the grid registration.</p></li>
+<li><p><cite>topo.delta</cite> will be <cite>(dx,dy)</cite>, the grid spacing after the coarsening by 2.</p></li>
+</ul>
 <p>See <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography preprocessing attributes</span></a> for a full attribute table with types
 and defaults, and non-obvious behavior notes.</p>
+<p><strong>Reading via `topotools.Topography.read()`:</strong></p>
+<p>For convenience and backward compatibility, you can also read in a file in
+Python with the same preprocessing as above by specifying them as arguments
+to <cite>topotools.Topography.read()</cite>, e.g.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span> <span class="o">=</span> <span class="n">topotools</span><span class="o">.</span><span class="n">Topography</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s1">'bathymetry.nc'</span><span class="p">,</span>
+                            <span class="n">topo_type</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                            <span class="n">crop_extent</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">100.</span><span class="p">,</span> <span class="o">-</span><span class="mf">60.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">50.</span><span class="p">],</span>
+                            <span class="n">coarsen</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                            <span class="n">z_shift</span><span class="o">=</span><span class="mf">10.</span><span class="p">,</span>
+                            <span class="n">x_shift</span><span class="o">=</span><span class="mi">360</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Using in setrun:</strong></p>
+<p>The <cite>TopoFile</cite> class can also be used in <cite>setrun.py</cite>: Set up a
+<cite>TopoFile</cite> object and then add it to the list <cite>rundata.topo_data.topofiles</cite>
+of files to be read in by the Fortran, e.g.:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topofile</span> <span class="o">=</span> <span class="n">topotools</span><span class="o">.</span><span class="n">TopoFile</span><span class="p">()</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="s1">'bathymetry.nc'</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">topo_type</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">crop_extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">100.</span><span class="p">,</span> <span class="o">-</span><span class="mf">60.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">50.</span><span class="p">]</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">coarsen</span> <span class="o">=</span> <span class="mi">2</span>     <span class="c1"># subsample original grid resolution</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">z_shift</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># adjust sea level</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">x_shift</span> <span class="o">=</span> <span class="mi">360</span>   <span class="c1"># convert to Longitude E</span>
+<span class="n">rundata</span><span class="o">.</span><span class="n">topo_data</span><span class="o">.</span><span class="n">topofiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">topofile</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Note that one can also still add simple lists (or tuples) of the form
+<cite>[topo_type, topo_path]</cite> to <cite>rundata.topo_data.topofiles</cite> (so this should
+be backward compatible for old <cite>setrun.py</cite> files).  For example, in addition
+to the above we could add:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rundata</span><span class="o">.</span><span class="n">topo_data</span><span class="o">.</span><span class="n">topofiles</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'topofile2.asc'</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>Format of `topo.data`:</strong>
+The format of the <cite>topo.data</cite> file that is created by executing <cite>setrun.py</cite>
+(e.g. via <cite>make data</cite>) and that is then read into Fortran has changed to
+include parameters that will now be needed by the Fortran to process the
+the data as it is read in, so that the topography grids stored in Fortran
+will agree with what you would see in Python if the <cite>topofile.read()</cite> function
+is used.</p>
+<p>Note the following:
+- If the old style <cite>[topo_type, topo_path]</cite> is used to specify a topofile</p>
+<blockquote>
+<div><p>then the entire file will be read and used in Fortran,
+without any preprocessing.</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>With the new <cite>TopoFile</cite> approach, the same <cite>topo_path</cite> can be used multiple
+times, e.g. if it should be cropped in two different ways to create two
+smaller topo grids in Fortran from the same large DEM.</p></li>
+<li><p>Currently it is required that <cite>topofile.crop_extent</cite> is contained within
+the actual extent of data in the file specified by <cite>topofile.path</cite>,
+and if not an exception is raised when the file is read.
+(This may be relaxed in the future to support automatic
+cropping to the intersection of the specified <cite>crop_extent</cite> and the file’s
+extent.)</p></li>
+</ul>
+<p><strong>Include an example of `topo.data` and more discussion.</strong></p>
 </section>
-<section id="lazy-load-pattern-for-netcdf-read-header">
-<h2>Lazy-load pattern for NetCDF (read_header)<a class="headerlink" href="#lazy-load-pattern-for-netcdf-read-header" title="Link to this heading">¶</a></h2>
+<section id="reading-just-the-header">
+<h2>Reading just the header<a class="headerlink" href="#reading-just-the-header" title="Link to this heading">¶</a></h2>
+<p>To determine the extent and resolution of a topo file, for example, you
+can read the header (or netCDF data attributes) using the method
+<cite>:meth:`~clawpack.geoclaw.topotools.TopoFile.read_header</cite>, e.g.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topofile</span> <span class="o">=</span> <span class="n">topotools</span><span class="o">.</span><span class="n">TopoFile</span><span class="p">()</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="s1">'bathymetry.nc'</span>
+<span class="n">topofile</span><span class="o">.</span><span class="n">topo_type</span> <span class="o">=</span> <span class="mi">4</span>
+
+<span class="n">topo</span> <span class="o">=</span> <span class="n">topofile</span><span class="o">.</span><span class="n">read_header</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>This quickly sets attributes such as <cite>topo.extent</cite> and <cite>topo.delta</cite>
+without reading all the data.  But note that if you try to access <cite>topo.Z</cite>,
+the entire data file will be read in order to set this (or at least the
+specified subset if you previously set <cite>topofile.crop_extent</cite>).</p>
+<p>Reading headers is used internally when generating <cite>topo.data</cite> from <cite>setrun.py</cite>,
+for example, to check extents and
+by <code class="docutils literal notranslate"><span class="pre">TopographyData._compute_priority_order</span></code> to check resolutions, for example.</p>
 <p>For NetCDF files (<code class="docutils literal notranslate"><span class="pre">topo_type=4</span></code>),
 <a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.read_header" title="clawpack.geoclaw.topotools.Topography.read_header"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read_header()</span></code></a> uses
 <a class="reference internal" href="netcdf_utils_module.html#clawpack.geoclaw.netcdf_utils.TopoInspector" title="clawpack.geoclaw.netcdf_utils.TopoInspector"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopoInspector</span></code></a> to detect coordinate
 variable names via CF conventions (<code class="docutils literal notranslate"><span class="pre">standard_name</span></code>, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, or common
-fallback names such as <code class="docutils literal notranslate"><span class="pre">lon</span></code>/<code class="docutils literal notranslate"><span class="pre">lat</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code>).  After calling
-<code class="docutils literal notranslate"><span class="pre">read_header()</span></code>, <code class="docutils literal notranslate"><span class="pre">extent</span></code> and <code class="docutils literal notranslate"><span class="pre">delta</span></code> are populated without loading the
-elevation array.  Accessing <code class="docutils literal notranslate"><span class="pre">Z</span></code> triggers a deferred <code class="docutils literal notranslate"><span class="pre">read()</span></code>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">topo</span> <span class="o">=</span> <span class="n">Topography</span><span class="p">()</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="s1">'large_dem.nc'</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">topo_type</span> <span class="o">=</span> <span class="mi">4</span>
-<span class="n">topo</span><span class="o">.</span><span class="n">read_header</span><span class="p">()</span>     <span class="c1"># fast: reads coordinate arrays only</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">topo</span><span class="o">.</span><span class="n">extent</span><span class="p">)</span>     <span class="c1"># available immediately</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">topo</span><span class="o">.</span><span class="n">delta</span><span class="p">)</span>      <span class="c1"># available immediately</span>
-<span class="n">z</span> <span class="o">=</span> <span class="n">topo</span><span class="o">.</span><span class="n">Z</span>             <span class="c1"># triggers full read on first access</span>
-</pre></div>
-</div>
-<p>This pattern is also used internally by <code class="docutils literal notranslate"><span class="pre">TopographyData._compute_priority_order</span></code>
-to determine file resolution without loading elevation data.</p>
+fallback names such as <code class="docutils literal notranslate"><span class="pre">lon</span></code>/<code class="docutils literal notranslate"><span class="pre">lat</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code>).</p>
+<p><strong>NEEDS UPDATING BELOW</strong></p>
 </section>
 <section id="vertical-datum-metadata">
 <h2>Vertical datum metadata<a class="headerlink" href="#vertical-datum-metadata" title="Link to this heading">¶</a></h2>
@@ -1077,7 +1165,7 @@ topography object and writes it out.</p>
     <ul>
 <li><a class="reference internal" href="#">topotools module for working with topography data</a><ul>
 <li><a class="reference internal" href="#preprocessing-attributes">Preprocessing attributes</a></li>
-<li><a class="reference internal" href="#lazy-load-pattern-for-netcdf-read-header">Lazy-load pattern for NetCDF (read_header)</a></li>
+<li><a class="reference internal" href="#reading-just-the-header">Reading just the header</a></li>
 <li><a class="reference internal" href="#vertical-datum-metadata">Vertical datum metadata</a></li>
 <li><a class="reference internal" href="#gridding-unstructured-scattered-data">Gridding unstructured (scattered) data</a><ul>
 <li><a class="reference internal" href="#module-clawpack.geoclaw.topotools">Documentation auto-generated from the module docstrings</a><ul>
