@@ -13,8 +13,8 @@ topotools module for working with topography data
    - :ref:`netcdf_input`
 
 
-Preprocessing attributes
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Reading topo with preprocessing attributes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Class :class:`~clawpack.geoclaw.topotools.Topography` objects are used to store
 topography arrays within Python.
@@ -64,8 +64,14 @@ This object will have attributes appropriate to the actual topography array
 
 - `topo.delta` will be `(dx,dy)`, the grid spacing after the coarsening by 2.
 
-See :ref:`setrun_topo_preprocessing` for a full attribute table with types
-and defaults, and non-obvious behavior notes.
+A ``Topography`` holds the data that was read, not these settings: setting
+``topo.crop_extent`` raises ``AttributeError``.  
+
+
+See :ref:`setrun_topo_preprocessing` for a table of the settings with types
+and defaults, and notes on non-obvious behavior.
+
+
 
 **Reading via `topotools.Topography.read()`:**
 
@@ -155,6 +161,57 @@ For NetCDF files (``topo_type=4``),
 :class:`~clawpack.geoclaw.netcdf_utils.TopoInspector` to detect coordinate
 variable names via CF conventions (``standard_name``, ``axis``, or common
 fallback names such as ``lon``/``lat``, ``x``/``y``). 
+
+
+.. _topotools_deprecated_args:
+
+Deprecated arguments
+~~~~~~~~~~~~~~~~~~~~~
+
+The vocabulary for cropping and subsampling was unified in v5.15.0.  The
+old spellings still work but emit a ``DeprecationWarning``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 24 24 52
+
+   * - Deprecated
+     - Use instead
+     - Where
+   * - ``filter_region=``
+     - ``crop_extent=``
+     - :meth:`~clawpack.geoclaw.topotools.Topography.read`,
+       :meth:`~clawpack.geoclaw.topotools.Topography.crop`
+   * - ``extent=`` (as a crop input)
+     - ``crop_extent=``
+     - :meth:`~clawpack.geoclaw.topotools.Topography.interp_unstructured`
+   * - ``stride=``
+     - ``coarsen=`` (a single scalar)
+     - :meth:`~clawpack.geoclaw.topotools.Topography.read`
+   * - :func:`~clawpack.geoclaw.topotools.read_netcdf`
+     - :func:`~clawpack.geoclaw.topotools.fetch_remote_topo`
+     - ``topotools``
+   * - ``return_topo=``
+     - nothing; a ``Topography`` is always returned
+     - :func:`~clawpack.geoclaw.etopotools.etopo1_download`
+   * - ``topo_type=1``
+     - ``topo_type`` 2, 3 or 4
+     - reading and writing; see :ref:`topodata_format`
+
+Passing both ``crop_extent`` and one of its deprecated spellings raises
+``TypeError``; passing ``stride`` together with a conflicting ``coarsen``
+raises ``ValueError``, as does a per-axis ``stride``, which is no longer
+supported.
+
+.. note::
+
+   ``Topography.extent`` itself is *not* deprecated.  It remains the read-only
+   property giving the spatial bounds of the already-loaded data.  What is
+   deprecated is its use as a *crop input*; the crop you request is
+   ``crop_extent``.  Keeping the two distinct is the point of the rename — see
+   the "Region terminology" section of the
+   :class:`~clawpack.geoclaw.topotools.Topography` docstring.
+
 
 **NEEDS UPDATING BELOW**
 

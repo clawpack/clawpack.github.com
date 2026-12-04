@@ -207,12 +207,20 @@ each line containing <em>mx</em> values of <em>dz</em>.</p>
 <p><strong>dtopotype=4:</strong></p>
 <p>A CF-compliant NetCDF format.  <code class="docutils literal notranslate"><span class="pre">dtopotools.DTopography</span></code> reads and writes
 this type (<code class="docutils literal notranslate"><span class="pre">dtopo_type=4</span></code>) and GeoClaw reads it directly at runtime.
-The deformation is in meters; the time axis may be a bare CF duration
-(<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds&quot;</span></code>, simulation-relative – the default on write) or a
-CF datetime axis (<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds</span> <span class="pre">since</span> <span class="pre">&lt;date&gt;&quot;</span></code>, written when
-<code class="docutils literal notranslate"><span class="pre">DTopography.time_reference</span></code> is set to an epoch such as the earthquake
-origin time), and is interpreted on read by its CF <code class="docutils literal notranslate"><span class="pre">units</span></code>.  See
-<a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> for details, including the <code class="docutils literal notranslate"><span class="pre">dz_dtype</span></code> write option.</p>
+The deformation’s <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute is converted to meters; with no
+<code class="docutils literal notranslate"><span class="pre">units</span></code> it is read as meters, with a warning.  The time axis may be a
+CF duration (<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds&quot;</span></code>, the default on write) or a dated
+axis (<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds</span> <span class="pre">since</span> <span class="pre">&lt;date&gt;&quot;</span></code>, written when
+<code class="docutils literal notranslate"><span class="pre">DTopography.time_reference</span></code> is set, e.g. to the origin time of the
+earthquake).  The times must be equally spaced.</p>
+<p>Simulation t = 0 is decided as follows.  A duration axis is used as
+written.  A dated axis written by <code class="docutils literal notranslate"><span class="pre">DTopography.write</span></code> keeps its times,
+and any other dated axis starts at its first time.  To choose the date of
+t = 0 yourself, set <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> on the <code class="docutils literal notranslate"><span class="pre">DTopoFile</span></code> in
+<code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> (see <a class="reference internal" href="setrun_geoclaw.html#setrun-dtopo"><span class="std std-ref">dtopofiles</span></a>).  Fortran reads the times from
+the file and logs the start time, end time and time step to <code class="docutils literal notranslate"><span class="pre">fort.geo</span></code>.
+See <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> for details, including the <code class="docutils literal notranslate"><span class="pre">dz_dtype</span></code> write
+option, and <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a> for what <code class="docutils literal notranslate"><span class="pre">dtopo.data</span></code> records.</p>
 </div></blockquote>
 <p>Here is an example header for a dtopofile:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="mi">721</span>       <span class="n">mx</span>

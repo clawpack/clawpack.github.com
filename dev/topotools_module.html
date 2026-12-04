@@ -97,8 +97,8 @@ See <a class="reference internal" href="topochanges.html#topochanges"><span clas
 <li><p><a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a></p></li>
 </ul>
 </div>
-<section id="preprocessing-attributes">
-<h2>Preprocessing attributes<a class="headerlink" href="#preprocessing-attributes" title="Link to this heading">¶</a></h2>
+<section id="reading-topo-with-preprocessing-attributes">
+<h2>Reading topo with preprocessing attributes<a class="headerlink" href="#reading-topo-with-preprocessing-attributes" title="Link to this heading">¶</a></h2>
 <p>Class <a class="reference internal" href="#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a> objects are used to store
 topography arrays within Python.</p>
 <p>The new class <code class="xref py py-class docutils literal notranslate"><span class="pre">TopoFile</span></code> has been
@@ -144,8 +144,10 @@ possibly <cite>[260, 300, 10, 50]</cite> (since longitude was shifted by 360 deg
 or slightly smaller, depending on the grid registration.</p></li>
 <li><p><cite>topo.delta</cite> will be <cite>(dx,dy)</cite>, the grid spacing after the coarsening by 2.</p></li>
 </ul>
-<p>See <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography preprocessing attributes</span></a> for a full attribute table with types
-and defaults, and non-obvious behavior notes.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">Topography</span></code> holds the data that was read, not these settings: setting
+<code class="docutils literal notranslate"><span class="pre">topo.crop_extent</span></code> raises <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p>
+<p>See <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography file settings</span></a> for a table of the settings with types
+and defaults, and notes on non-obvious behavior.</p>
 <p><strong>Reading via `topotools.Topography.read()`:</strong></p>
 <p>For convenience and backward compatibility, you can also read in a file in
 Python with the same preprocessing as above by specifying them as arguments
@@ -229,6 +231,64 @@ by <code class="docutils literal notranslate"><span class="pre">TopographyData._
 <a class="reference internal" href="netcdf_utils_module.html#clawpack.geoclaw.netcdf_utils.TopoInspector" title="clawpack.geoclaw.netcdf_utils.TopoInspector"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopoInspector</span></code></a> to detect coordinate
 variable names via CF conventions (<code class="docutils literal notranslate"><span class="pre">standard_name</span></code>, <code class="docutils literal notranslate"><span class="pre">axis</span></code>, or common
 fallback names such as <code class="docutils literal notranslate"><span class="pre">lon</span></code>/<code class="docutils literal notranslate"><span class="pre">lat</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code>).</p>
+</section>
+<section id="deprecated-arguments">
+<span id="topotools-deprecated-args"></span><h2>Deprecated arguments<a class="headerlink" href="#deprecated-arguments" title="Link to this heading">¶</a></h2>
+<p>The vocabulary for cropping and subsampling was unified in v5.15.0.  The
+old spellings still work but emit a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 24.0%" />
+<col style="width: 52.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Deprecated</p></th>
+<th class="head"><p>Use instead</p></th>
+<th class="head"><p>Where</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">filter_region=</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crop_extent=</span></code></p></td>
+<td><p><a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.read" title="clawpack.geoclaw.topotools.Topography.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a>,
+<a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.crop" title="clawpack.geoclaw.topotools.Topography.crop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">crop()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extent=</span></code> (as a crop input)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crop_extent=</span></code></p></td>
+<td><p><a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.interp_unstructured" title="clawpack.geoclaw.topotools.Topography.interp_unstructured"><code class="xref py py-meth docutils literal notranslate"><span class="pre">interp_unstructured()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stride=</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">coarsen=</span></code> (a single scalar)</p></td>
+<td><p><a class="reference internal" href="#clawpack.geoclaw.topotools.Topography.read" title="clawpack.geoclaw.topotools.Topography.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#clawpack.geoclaw.topotools.read_netcdf" title="clawpack.geoclaw.topotools.read_netcdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_netcdf()</span></code></a></p></td>
+<td><p><a class="reference internal" href="#clawpack.geoclaw.topotools.fetch_remote_topo" title="clawpack.geoclaw.topotools.fetch_remote_topo"><code class="xref py py-func docutils literal notranslate"><span class="pre">fetch_remote_topo()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">topotools</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">return_topo=</span></code></p></td>
+<td><p>nothing; a <code class="docutils literal notranslate"><span class="pre">Topography</span></code> is always returned</p></td>
+<td><p><code class="xref py py-func docutils literal notranslate"><span class="pre">etopo1_download()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">topo_type=1</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">topo_type</span></code> 2, 3 or 4</p></td>
+<td><p>reading and writing; see <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>Passing both <code class="docutils literal notranslate"><span class="pre">crop_extent</span></code> and one of its deprecated spellings raises
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code>; passing <code class="docutils literal notranslate"><span class="pre">stride</span></code> together with a conflicting <code class="docutils literal notranslate"><span class="pre">coarsen</span></code>
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, as does a per-axis <code class="docutils literal notranslate"><span class="pre">stride</span></code>, which is no longer
+supported.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">Topography.extent</span></code> itself is <em>not</em> deprecated.  It remains the read-only
+property giving the spatial bounds of the already-loaded data.  What is
+deprecated is its use as a <em>crop input</em>; the crop you request is
+<code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>.  Keeping the two distinct is the point of the rename — see
+the “Region terminology” section of the
+<a class="reference internal" href="#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a> docstring.</p>
+</div>
 <p><strong>NEEDS UPDATING BELOW</strong></p>
 </section>
 <section id="vertical-datum-metadata">
@@ -1164,8 +1224,9 @@ topography object and writes it out.</p>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">topotools module for working with topography data</a><ul>
-<li><a class="reference internal" href="#preprocessing-attributes">Preprocessing attributes</a></li>
+<li><a class="reference internal" href="#reading-topo-with-preprocessing-attributes">Reading topo with preprocessing attributes</a></li>
 <li><a class="reference internal" href="#reading-just-the-header">Reading just the header</a></li>
+<li><a class="reference internal" href="#deprecated-arguments">Deprecated arguments</a></li>
 <li><a class="reference internal" href="#vertical-datum-metadata">Vertical datum metadata</a></li>
 <li><a class="reference internal" href="#gridding-unstructured-scattered-data">Gridding unstructured (scattered) data</a><ul>
 <li><a class="reference internal" href="#module-clawpack.geoclaw.topotools">Documentation auto-generated from the module docstrings</a><ul>
