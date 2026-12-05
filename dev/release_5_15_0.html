@@ -291,8 +291,89 @@ xarray’s extension-based engine guessing would not recognize.</p></li>
 </section>
 <section id="changes-to-pyclaw">
 <h2>Changes to PyClaw<a class="headerlink" href="#changes-to-pyclaw" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><strong>Polynomial reconstruction in SharpClaw.</strong>
+<cite>solver.lim_type</cite> accepts three new values that select linear
+(unlimited) polynomial reconstruction, with the even stencil parameter
+<cite>solver.poly_order</cite> equal to 4 (the default), 6, 8, or 10:</p>
 <ul class="simple">
-<li><p>Better command line interface for gauge comparisons.</p></li>
+<li><p><cite>‘poly’</cite> (4): uses the <cite>poly_order</cite> cells centered on each cell
+interface, so both sides of the interface get the same value and the
+spatial discretization adds no numerical dissipation.  Formal order
+<cite>poly_order</cite>.</p></li>
+<li><p><cite>‘poly_dissipative’</cite> (5): the same stencil width, shifted one cell
+upwind.  Formal order <cite>poly_order</cite>.</p></li>
+<li><p><cite>‘poly_cell_centered’</cite> (6): uses the <cite>poly_order + 1</cite> cells centered
+on each cell.  Formal order <cite>poly_order + 1</cite>; this is WENO of that
+order with its linear weights.</p></li>
+</ul>
+<p>These reconstructions are intended for smooth solutions (the motivating
+application is electromagnetic waves); they will lead to spurious oscillations
+for solutions with discontinuities.
+They are available with Fortran kernels only and are applied to each
+component of <cite>q</cite> separately.  The number of ghost cells is set
+automatically.  <cite>lim_type</cite> can be set by name or by integer, and
+existing WENO settings are unaffected.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/492">https://github.com/clawpack/pyclaw/pull/492</a></p>
+</li>
+<li><p><strong>SharpClaw setup errors are now Python exceptions.</strong>
+An unsupported <cite>lim_type</cite>, <cite>weno_order</cite>, or <cite>poly_order</cite>, or a
+<cite>lim_type</cite> that the chosen kernel language does not implement, now
+raises <cite>ValueError</cite> or <cite>NotImplementedError</cite> when the solver is set up.
+Previously these cases reached a Fortran <cite>stop</cite>, which ended the Python
+process with exit status 0 and no exception.</p></li>
+<li><p><strong>SharpClaw TVD limiters without characteristic decomposition.</strong>
+When <cite>solver.char_decomp == 0</cite>, <cite>solver.limiters</cite> must now have length
+1 or <cite>num_eqn</cite> (previously 1 or <cite>num_waves</cite>), since the limiter is
+applied to each component of <cite>q</cite>.  This affects only problems for which
+<cite>num_eqn</cite> and <cite>num_waves</cite> differ.</p></li>
+<li><p><strong>Mapped grids require a capacity function.</strong>
+If <cite>grid.mapc2p</cite> is set to something other than the identity map,
+<cite>State.is_valid</cite> (called at the start of <cite>Controller.run</cite>) now raises
+<cite>ValueError</cite> unless the state has an <cite>aux</cite> array and <cite>state.index_capa</cite>
+is a valid index into it.  Code that used a mapped grid without a
+capacity function will now stop with this error.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/752">https://github.com/clawpack/pyclaw/pull/752</a></p></li>
+<li><p><strong>Bug fixes.</strong></p>
+<ul class="simple">
+<li><p>ForestClaw I/O no longer changes PyClaw ASCII I/O.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/780">https://github.com/clawpack/pyclaw/pull/780</a></p></li>
+<li><p><cite>flux2.f90</cite> and <cite>flux3.f90</cite> in SharpClaw now set <cite>dq</cite> to zero before
+accumulating into it.  Results from <cite>SharpClawSolver</cite> are unchanged,
+since they relied on the f2py wrapper providing a zeroed array.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/777">https://github.com/clawpack/pyclaw/pull/777</a></p></li>
+<li><p><cite>petclaw.Domain</cite> can now be created from lower and upper bounds and
+numbers of cells, e.g. <cite>Domain([0.,0.],[1.,1.],[100,100])</cite>, as
+<cite>pyclaw.Domain</cite> can.</p></li>
+<li><p>If the PetClaw HDF5 module cannot be imported, <cite>petclaw.Solution</cite>
+now raises the underlying import error rather than an
+<cite>AttributeError</cite>.</p></li>
+<li><p>Other minor bug fixes.</p></li>
+</ul>
+</li>
+<li><p><strong>Changes to examples.</strong></p>
+<ul class="simple">
+<li><p><cite>examples/stegoton_1d</cite>: the moving-wall boundary condition did not
+fill the outermost ghost cell at the lower boundary.  This is fixed,
+and results with this boundary condition change.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/757">https://github.com/clawpack/pyclaw/pull/757</a></p></li>
+<li><p><cite>examples/euler_2d/euler_2d.py</cite> no longer runs a simulation when it
+is imported; it now has a <cite>setup()</cite> function like the other examples.</p></li>
+<li><p><cite>examples/euler_2d/quadrants.py</cite> can now be run with PETSc.</p></li>
+<li><p>The regression data for <cite>examples/euler_2d/quadrants.py</cite> with the
+HLLE solver was regenerated because of the HLLE bug fix in riemann
+(see above), and <cite>examples/mhd_1d</cite> imports its constants from
+<cite>clawpack.riemann.mhd_roe_1D_constants</cite>, the new name of that module.</p></li>
+</ul>
+</li>
+<li><p><strong>Tests.</strong>
+The PyClaw and PetClaw I/O tests and the ForestClaw tests were not
+being collected by <cite>pytest</cite>, and some of them could not fail.  They
+have been rewritten and are now run (the PetClaw I/O tests are still
+skipped in continuous integration, which has no MPI-enabled <cite>h5py</cite>).
+Tests now write their output to temporary directories rather than the
+source tree.  Continuous integration now runs on Linux for each pull
+request, with debug and optimized builds, and on macOS nightly.</p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/pyclaw/compare/v5.14.0...master">pyclaw diffs</a></p>
 </section>
