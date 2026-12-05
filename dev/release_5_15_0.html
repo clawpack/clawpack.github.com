@@ -103,9 +103,53 @@ code.  (This should automatically happen if you use <cite>make
 .output</cite>, for example.)
 Every line is now <code class="docutils literal notranslate"><span class="pre">value</span> <span class="pre">=:</span> <span class="pre">key</span></code> and Fortran checks each key
 to help avoid problems that might arise from using old <cite>.data</cite> files.
-See <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a>.</p></li>
+See <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a>.</p>
+</li>
+<li><p><cite>crop_bounds</cite> is no longer written to <cite>topo.data</cite>; there is now one
+crop frame for every topo type.</p></li>
+<li><p><cite>geoclaw.topotools.read_netcdf</cite> and the internals of <cite>etopotools</cite>
+are deprecated in favor of the new <cite>fetch_remote_topo</cite>.  The old
+functions remain as shims that issue a <cite>DeprecationWarning</cite>.</p></li>
 </ul>
 </li>
+<li><p><strong>GeoClaw meteorological forcing renames.</strong>
+The storm surge code has been generalized to meteorological forcing
+(see <a class="reference internal" href="met_forcing.html#met-forcing"><span class="std std-ref">Meteorological (Storm) Forcing</span></a> and <a class="reference internal" href="met_forcing.html#met-forcing-migration"><span class="std std-ref">What’s new / migrating</span></a>):</p>
+<ul class="simple">
+<li><p>The Fortran modules were renamed: <cite>storm_module</cite> is now
+<cite>met_forcing_module</cite>, <cite>model_storm_module</cite> is now
+<cite>parametric_met_forcing_module</cite>, and <cite>data_storm_module</cite> is now
+<cite>gridded_met_forcing_module</cite> (the source files were renamed to match).
+Any custom <cite>Makefile</cite> or Fortran code that refers to the old names
+must be updated.  The GeoClaw Riemann solvers in <cite>riemann</cite> were
+renamed in lockstep, so the two must be updated together.</p></li>
+<li><p>The Python package <cite>clawpack.geoclaw.surge</cite> is now
+<cite>clawpack.geoclaw.met</cite>.  Importing <cite>surge</cite> still works but issues a
+<cite>DeprecationWarning</cite>.  <cite>MetData</cite> is an alias for <cite>SurgeData</cite>, and
+<cite>rundata.met_data</cite> is an alias for <cite>rundata.surge_data</cite>.  The
+<cite>surge.data</cite> file name is unchanged.</p></li>
+</ul>
+</li>
+<li><p><strong>VisClaw html movies.</strong>
+The old 4.x style html movie has been removed.  Setting
+<cite>plotdata.html_movie = True</cite> in <cite>setplot.py</cite> now uses JSAnimation,
+which was already the default.</p></li>
+<li><p><strong>Riemann solvers stop on unsupported use.</strong>
+<cite>rpt2_dummy.f90</cite> (the transverse solver used by <cite>kpp_2D</cite>,
+<cite>shallow_hlle_2D</cite>, <cite>euler_hlle_2D</cite> and <cite>euler_hlle_with_walls_2D</cite>) and
+<cite>rpn2_psystem.f90</cite> (for an unknown stress relation) used to continue
+with unset output.  They now print an error and stop.</p></li>
+<li><p><strong>Python version and dependencies.</strong>
+Clawpack now requires Python 3.10 or later and declares its runtime
+dependencies.  Optional dependencies can be installed as extras,
+e.g. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">clawpack[netcdf,met]</span></code>.  Available extras include
+<cite>met</cite>, <cite>netcdf</cite>, <cite>hdf5</cite>, <cite>xarray</cite>, <cite>geotiff</cite>, <cite>vtk</cite>, <cite>dtopo</cite>,
+<cite>petclaw</cite>, <cite>interactive</cite> and <cite>test</cite>.</p></li>
+<li><p><strong>Compiler flags.</strong>
+The way default <cite>FFLAGS</cite> and <cite>LFLAGS</cite> are set in <cite>clawutil</cite> was
+reworked so that required flags are always added and values set in
+the environment take precedence.  If you set these flags yourself,
+check that your builds still use the flags you expect.</p></li>
 </ul>
 </section>
 <section id="general-changes">
@@ -136,14 +180,33 @@ that runs a simplified (quick) version of the example as a test.
 This does not affect normal usage of the example.</p>
 <p>If you have <cite>pytest</cite>
 installed, then typing <cite>pytest</cite> at the command line in any directory will
-run all the tests found in that directory and any subdirectories.</p>
+run all the tests found in that directory and any subdirectories.
+The tests use a new <cite>ClawpackTestRunner</cite> in <cite>clawutil</cite>, which can also
+regenerate the regression data.  New examples should include a
+<cite>test_XXX.py</cite>.  See <a class="reference internal" href="testing.html#testing"><span class="std std-ref">Testing your installation</span></a> for how to run and write tests, and
+<a class="reference internal" href="testing_refactor.html#testing-refactor"><span class="std std-ref">Clawpack Testing Refactor</span></a> for the motivation and status of this change.</p>
 </li>
+<li><p><strong>Continuous integration.</strong>
+Tests run on GitHub Actions for every pull request on Linux (now with
+gcc 15).  The macOS tests moved to a nightly run.  Dependabot keeps the
+GitHub Actions versions up to date in each repository, and the top-level
+<cite>clawpack</cite> repository checks that an install can import everything it
+ships.</p></li>
+<li><p><strong>Versioned documentation.</strong>
+The documentation is now built and published for each released version,
+and each version’s documentation records the Clawpack source it shipped
+with.</p></li>
+<li><p><strong>Code of Conduct.</strong>  The URL for reporting Code of Conduct concerns
+has changed in all repositories.</p></li>
 </ul>
 </section>
 <section id="changes-to-classic">
 <h2>Changes to classic<a class="headerlink" href="#changes-to-classic" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Tests added to examples.</p></li>
+<li><p>Tests added to examples, using the new pytest test runner.</p></li>
+<li><p><cite>aux</cite> arrays are now passed to <cite>rpn3</cite> using <code class="docutils literal notranslate"><span class="pre">aux2(:,...)</span></code> so that
+compilers that check array arguments more strictly accept the call when
+<cite>num_aux = 0</cite>.</p></li>
 <li><p>Other minor changes.</p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/classic/compare/v5.14.0...master">classic diffs</a></p>
@@ -151,8 +214,18 @@ run all the tests found in that directory and any subdirectories.</p>
 <section id="changes-to-clawutil">
 <h2>Changes to clawutil<a class="headerlink" href="#changes-to-clawutil" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>New test code to support <cite>pytest</cite> in other repositories.</p></li>
-<li><p>Some changes in data modules to support GeoClaw topography changes.</p></li>
+<li><p>New <cite>ClawpackTestRunner</cite> to support <cite>pytest</cite> in other repositories,
+including exact file comparisons, gauge id overrides, <cite>make</cite> variables,
+and creating regression data directories.  See <a class="reference internal" href="testing.html#testing"><span class="std std-ref">Testing your installation</span></a>.</p></li>
+<li><p>Reworked handling of default <cite>FFLAGS</cite> and <cite>LFLAGS</cite>; see above.</p></li>
+<li><p>Compiler and linker flags for NetCDF support.</p></li>
+<li><p>Some changes in data modules to support GeoClaw topography changes,
+including passing <cite>num_dim</cite> to <cite>TopographyData</cite> and <cite>DTopoData</cite>.</p></li>
+<li><p><cite>rundata.met_data</cite> added as an alias for <cite>rundata.surge_data</cite>.</p></li>
+<li><p><cite>data_write</cite> writes numpy arrays and other sequences element-wise.</p></li>
+<li><p>The multiprocessing run helpers are now installed, and
+<cite>clawmultip_tools</cite> imports <cite>plotclaw</cite> only when needed.</p></li>
+<li><p>Fixed <cite>get_remote_file</cite>.</p></li>
 <li><p>Other minor changes and bug fixes.</p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/clawutil/compare/v5.14.0...master">clawutil diffs</a></p>
@@ -161,6 +234,8 @@ run all the tests found in that directory and any subdirectories.</p>
 <h2>Changes to visclaw<a class="headerlink" href="#changes-to-visclaw" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Updates to some Matlab plotting tools by <cite>&#64;donnaaboise</cite>.</p></li>
+<li><p>Removed the old 4.x style html movie; see above.</p></li>
+<li><p>Spatial patch filtering is limited to plots with 2d items.</p></li>
 <li><p>Other minor changes and bug fixes.</p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/visclaw/compare/v5.14.0...master">visclaw diffs</a></p>
@@ -168,13 +243,14 @@ run all the tests found in that directory and any subdirectories.</p>
 <section id="changes-to-riemann">
 <h2>Changes to riemann<a class="headerlink" href="#changes-to-riemann" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Rename storm_module to met_forcing_module in GeoClaw Riemann solvers</p></li>
-<li><p>Other minor changes and bug fixes.</p></li>
+<li><p>Rename storm_module to met_forcing_module in GeoClaw Riemann solvers;
+see above.</p></li>
 <li><p>Bug fixes in Euler HLLE solvers.  Results computed with these solvers will change.
 See <a class="reference external" href="https://github.com/clawpack/riemann/issues/197">https://github.com/clawpack/riemann/issues/197</a> and
 <a class="reference external" href="https://github.com/clawpack/riemann/pull/199">https://github.com/clawpack/riemann/pull/199</a></p></li>
-<li><p>Bug fixes in transverse shallow water solvers <cite>rpt2_shallow_bathymetry_fwave.f90</cite>,
-<cite>rpt2_sw_aug.f90</cite>, and <cite>rpt2_shallow_bathymetry_fwave.f90</cite>.
+<li><p>Bug fixes in transverse shallow water solvers <cite>rpt2_shallow_bathymetry_fwave.f90</cite>
+and <cite>rpt2_sw_aug.f90</cite>, and in the tracer fluctuation of
+<cite>rp1_shallow_roe_tracer.f90</cite>.
 Results computed with these solvers will change.  This does not affect any Geoclaw solvers.
 See <a class="reference external" href="https://github.com/clawpack/riemann/pull/208">https://github.com/clawpack/riemann/pull/208</a></p></li>
 <li><p>New tests (<cite>riemann/tests</cite>) call the compiled solvers directly and check
@@ -182,7 +258,13 @@ properties that every correct solver must satisfy (consistency,
 conservation, waves summing to the jump, rotation invariance,
 lake at rest, HLLE wave speeds), and are run by a new GitHub Actions
 workflow.
-See <a class="reference external" href="https://github.com/clawpack/riemann/pull/198">https://github.com/clawpack/riemann/pull/198</a></p></li>
+See <a class="reference external" href="https://github.com/clawpack/riemann/pull/194">https://github.com/clawpack/riemann/pull/194</a> and
+<a class="reference external" href="https://github.com/clawpack/riemann/pull/198">https://github.com/clawpack/riemann/pull/198</a></p></li>
+<li><p>Solvers now stop when used in a way they do not support; see above.</p></li>
+<li><p><cite>static.py</cite>, the <cite>*_constants.py</cite> modules and the solver headers now
+agree, and <cite>write_constants.py</cite> was fixed.  A constants file was added
+for mapped-grid 3D Euler.</p></li>
+<li><p>Removed the stale <cite>riemann/setup.py</cite>.</p></li>
 <li><p>Other minor changes and bug fixes.</p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/riemann/compare/v5.14.0...master">riemann diffs</a></p>
@@ -190,6 +272,9 @@ See <a class="reference external" href="https://github.com/clawpack/riemann/pull
 <section id="changes-to-amrclaw">
 <h2>Changes to amrclaw<a class="headerlink" href="#changes-to-amrclaw" title="Link to this heading">¶</a></h2>
 <ul class="simple">
+<li><p>Fixed an incorrect comparison when the domain is periodic in <cite>x</cite> but
+not in <cite>y</cite>.  Results for such problems may change.</p></li>
+<li><p>Tests added to examples, using the new pytest test runner.</p></li>
 <li><p>Other minor changes and bug fixes.</p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/amrclaw/compare/v5.14.0...master">amrclaw diffs</a></p>
@@ -285,6 +370,61 @@ full double precision).</p></li>
 A NetCDF backend engine is now selected explicitly, so a valid file opens
 even when its name uses a non-standard extension (e.g. <code class="docutils literal notranslate"><span class="pre">.dtt3</span></code>) that
 xarray’s extension-based engine guessing would not recognize.</p></li>
+<li><p><strong>Fetching remote topography.</strong>
+The new <cite>topotools.fetch_remote_topo</cite> handles downloading topography
+files and replaces the internals of <cite>read_netcdf</cite> and <cite>etopotools</cite>.
+NetCDF topography (<code class="docutils literal notranslate"><span class="pre">topo_type=4</span></code>) is now read lazily, loading only
+the part of the file that is needed.
+<cite>DTopography.read_header()</cite> was added.</p></li>
+<li><p><strong>GeoTIFF topography.</strong>
+The <code class="docutils literal notranslate"><span class="pre">topo_type=5</span></code> (GeoTIFF) reader, which had not worked with GDAL
+releases since 3.2, was fixed.  It now supports both the <cite>rasterio</cite> and
+<cite>osgeo</cite> backends and uses pixel-center coordinates.
+Results computed with GeoTIFF topography may change.</p></li>
+<li><p><strong>Units.</strong>
+A units policy now applies to topo and dtopo input, including ASCII
+files, with one mechanism to override the units.</p></li>
+<li><p><strong>Meteorological forcing.</strong>
+Storm surge forcing has been reorganized as meteorological forcing
+with a new Python object model, in which the forcing is selected by a
+family (parametric or gridded) and a subtype.  See <a class="reference internal" href="met_forcing.html#met-forcing"><span class="std std-ref">Meteorological (Storm) Forcing</span></a>.
+Other additions:</p>
+<ul class="simple">
+<li><p>Better support for OWI format files.</p></li>
+<li><p>Parsing of multi-storm HURDAT2 files and bulk iteration over IBTrACS
+and ATCF storms.</p></li>
+<li><p>Reconstruction of storm data that is missing from the HURDAT2 and
+IBTrACS databases.</p></li>
+<li><p>Missing data is now marked consistently with NaN.</p></li>
+</ul>
+<p>Bug fixes that may change results:</p>
+<ul class="simple">
+<li><p>The Willoughby wind model.</p></li>
+<li><p>An off-by-one error in the grid coordinates of OWI/ASCII gridded
+forcing.</p></li>
+<li><p>The storm refinement thresholds are read from <cite>surge.data</cite> again.</p></li>
+</ul>
+</li>
+<li><p><strong>Gauges.</strong>  <cite>fetch_noaa_tide_data</cite> falls back to hourly data for
+stations (often before 1996) that have no 6-minute data, and has better
+error handling.</p></li>
+<li><p><strong>1D GeoClaw.</strong>  <cite>topo.data</cite> and <cite>dtopo.data</cite> are written in a form the
+1D code can read, and some character length issues in the 1D
+<cite>topo_module.f90</cite> were fixed.</p></li>
+<li><p><strong>Other bug fixes.</strong></p>
+<ul class="simple">
+<li><p><cite>dt</cite> was passed uninitialized to <cite>b4step2</cite>.</p></li>
+<li><p><cite>topo0save</cite> interacted incorrectly with topo ordering when dtopo was
+used.</p></li>
+<li><p>OpenMP builds of the multilayer code did not link correctly.</p></li>
+<li><p>dtopo file names may now be up to 512 characters long.</p></li>
+<li><p><cite>fgmax_tools</cite> failed for 1d point styles, and <cite>topotools.plot</cite>
+called <cite>pcolorcells</cite> incorrectly.</p></li>
+</ul>
+</li>
+<li><p><strong>Development documents.</strong>  The new <cite>dev/</cite> directory in the GeoClaw
+repository holds design documents and roadmaps, such as the one for
+topo and dtopo input.</p></li>
 <li><p><strong>Many other minor changes and bug fixes.</strong></p></li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/geoclaw/compare/v5.14.0...master">geoclaw diffs</a></p>
@@ -374,6 +514,23 @@ skipped in continuous integration, which has no MPI-enabled <cite>h5py</cite>).
 Tests now write their output to temporary directories rather than the
 source tree.  Continuous integration now runs on Linux for each pull
 request, with debug and optimized builds, and on macOS nightly.</p></li>
+<li><p><strong>Added by &#64;mandli:</strong></p></li>
+<li><p><strong>Bug fixes that may change results.</strong></p>
+<ul class="simple">
+<li><p><cite>dq</cite> is now initialized to zero in the SharpClaw <cite>flux2</cite> and <cite>flux3</cite>.</p></li>
+<li><p>Fixed an off-by-one error in the ghost cells filled by
+<cite>moving_wall_bc</cite> in the <cite>stegoton_1d</cite> example.</p></li>
+<li><p>The <cite>quadrants</cite> reference data was regenerated for the corrected
+HLLE solver in <cite>riemann</cite>.</p></li>
+</ul>
+</li>
+<li><p>A warning is raised if <cite>mapc2p</cite> is set but the capacity array is not.</p></li>
+<li><p>Fixed the signature of <cite>Domain.__init__</cite>.</p></li>
+<li><p>Removed the remaining uses of <cite>six</cite> from PetClaw.</p></li>
+<li><p>More tests now run under <cite>pytest</cite>, including the ForestClaw and I/O
+tests.</p></li>
+<li><p>Better command line interface for gauge comparisons.</p>
+</li>
 </ul>
 <p>See <a class="reference external" href="https://github.com/clawpack/pyclaw/compare/v5.14.0...master">pyclaw diffs</a></p>
 </section>
@@ -383,6 +540,8 @@ request, with debug and optimized builds, and on macOS nightly.</p></li>
 <p>The repositories below are not included in the Clawpack tarfile or pip
 install, but changes to these repositories may also be of interest.</p>
 <ul class="simple">
+<li><p><cite>apps</cite>: the storm surge tutorial notebook was reworked and a new
+meteorological forcing notebook was added.</p></li>
 <li><p><a class="reference external" href="https://github.com/clawpack/apps/compare/v5.13.1...master">apps diffs</a></p></li>
 <li><p><a class="reference external" href="https://github.com/clawpack/doc/compare/v5.12.x...dev">doc diffs</a></p></li>
 <li><p><a class="reference external" href="https://github.com/clawpack/docker-files/compare/v5.13.1...master">docker-files diffs</a></p></li>
