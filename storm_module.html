@@ -5,19 +5,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Storm Specification Class and Tools &#8212; Clawpack 5.14.x documentation</title>
+    <title>Meteorological Forcing Python API &#8212; Clawpack 5.15.x documentation</title>
     <link rel="stylesheet" href="_static/base.css" type="text/css" />
     <link rel="stylesheet" href="_static/layout.css" type="text/css" />
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <script src="_static/documentation_options.js?v=f5e26b61"></script>
+    <script src="_static/documentation_options.js?v=84372138"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="icon" href="_static/clawicon.ico"/>
     <link rel="author" title="About these documents" href="about.html" />
     <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" /> 
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="netcdf_utils module for NetCDF input" href="netcdf_utils_module.html" />
+    <link rel="prev" title="Sources for Storm Surge Data" href="surgedata.html" /> 
   </head><body>
 <div id="main-wrapper" class="sphinx">
 <div id="header-wrapper">
@@ -62,8 +64,15 @@
         <li class="right" >
           <a href="py-modindex.html" title="Python Module Index"
              >modules</a> |</li>
-        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.14.x documentation</a> &#187;</li>
-        <li class="nav-item nav-item-this"><a href="">Storm Specification Class and Tools</a></li> 
+        <li class="right" >
+          <a href="netcdf_utils_module.html" title="netcdf_utils module for NetCDF input"
+             accesskey="N">next</a> |</li>
+        <li class="right" >
+          <a href="surgedata.html" title="Sources for Storm Surge Data"
+             accesskey="P">previous</a> |</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="geoclaw.html" accesskey="U">GeoClaw Description and Contents</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Meteorological Forcing Python API</a></li> 
       </ul>
     </div>  
 
@@ -72,13 +81,27 @@
         <div class="bodywrapper">
           <div class="body" role="main">
             
-  <section id="storm-specification-class-and-tools">
-<span id="storm-module"></span><h1>Storm Specification Class and Tools<a class="headerlink" href="#storm-specification-class-and-tools" title="Link to this heading">¶</a></h1>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>This describes new tools added in Clawpack 5.5</p>
+  <section id="meteorological-forcing-python-api">
+<span id="storm-module"></span><h1>Meteorological Forcing Python API<a class="headerlink" href="#meteorological-forcing-python-api" title="Link to this heading">¶</a></h1>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="met_forcing.html#met-forcing"><span class="std std-ref">Meteorological (Storm) Forcing</span></a> – overview of met forcing and the object model</p></li>
+<li><p><a class="reference internal" href="setrun_geoclaw.html#setrun-surge"><span class="std std-ref">Storm Specification Data</span></a> – the <code class="docutils literal notranslate"><span class="pre">rundata.met_data</span></code> attribute reference</p></li>
+<li><p><a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> – gridded NetCDF met forcing</p></li>
+</ul>
 </div>
-<p id="module-clawpack.geoclaw.surge.storm">Module defines a class and routines for managing storm best-track type input and
+<p>This is the Python API for building and writing GeoClaw meteorological forcing.
+The object model separates the evolving feature (a <code class="xref py py-class docutils literal notranslate"><span class="pre">Track</span></code> /
+<code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code>) from the forcing generated from it
+(<code class="xref py py-class docutils literal notranslate"><span class="pre">ParametricMetForcing</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GriddedMetForcing</span></code>).  The historical
+<code class="xref py py-class docutils literal notranslate"><span class="pre">Storm</span></code> class is retained as a backwards-compatible wrapper.</p>
+<p>Readers ingest many track/data formats; writers emit only the two files
+GeoClaw consumes – a parametric storm file (<code class="docutils literal notranslate"><span class="pre">write_geoclaw</span></code>) and a gridded
+descriptor (<code class="docutils literal notranslate"><span class="pre">write_data</span></code>).</p>
+<section id="module-clawpack.geoclaw.met.storm">
+<span id="storm-compatibility-wrapper"></span><h2>Storm (compatibility wrapper)<a class="headerlink" href="#module-clawpack.geoclaw.met.storm" title="Link to this heading">¶</a></h2>
+<p>Module defines a class and routines for managing storm best-track type input and
 testing reconstructed wind and pressure fields.  Additionally some support for
 ensembles of storms from various providers is also included.</p>
 <p>The primary class of interest in the module is the <cite>Storm</cite> class that
@@ -87,7 +110,7 @@ the expected GeoClaw storm format that is read into the FORTRAN code.  The basic
 workflow in a <cite>setrun.py</cite> file would do the following:</p>
 <ol class="arabic">
 <li><p>Create a <cite>Storm</cite> object by reading in from a file:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">storm</span> <span class="o">=</span> <span class="n">clawpack</span><span class="o">.</span><span class="n">geoclaw</span><span class="o">.</span><span class="n">surge</span><span class="o">.</span><span class="n">storm</span><span class="o">.</span><span class="n">Storm</span><span class="p">(</span><span class="s2">"my_storm.txt"</span><span class="p">,</span> <span class="n">file_format</span><span class="o">=</span><span class="s1">'ATCF'</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">storm</span> <span class="o">=</span> <span class="n">clawpack</span><span class="o">.</span><span class="n">geoclaw</span><span class="o">.</span><span class="n">met</span><span class="o">.</span><span class="n">storm</span><span class="o">.</span><span class="n">Storm</span><span class="p">(</span><span class="s2">"my_storm.txt"</span><span class="p">,</span> <span class="n">file_format</span><span class="o">=</span><span class="s1">'ATCF'</span><span class="p">)</span>
 </pre></div>
 </div>
 </li>
@@ -112,17 +135,20 @@ workflow in a <cite>setrun.py</cite> file would do the following:</p>
 <li><p>Data</p></li>
 </ul>
 </dd>
+<dt class="field-even">Object model<span class="colon">:</span></dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">Storm</span></code> is a thin backwards-compatibility wrapper over the meteorological
+forcing object model introduced by the refactor:
+<a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack" title="clawpack.geoclaw.met.track.StormTrack"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code></a>,
+<a class="reference internal" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing" title="clawpack.geoclaw.met.parametric.ParametricMetForcing"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametricMetForcing</span></code></a>, and
+<a class="reference internal" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing" title="clawpack.geoclaw.met.gridded.GriddedMetForcing"><code class="xref py py-class docutils literal notranslate"><span class="pre">GriddedMetForcing</span></code></a>.  Every legacy
+attribute is exposed as a property delegating to the underlying object.</p>
+</dd>
 </dl>
-<dl class="py exception">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.NoDataError">
-<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.surge.storm.</span></span><span class="sig-name descname"><span class="pre">NoDataError</span></span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.NoDataError" title="Link to this definition">¶</a></dt>
-<dd><p>Exception to raise when no valid data in input file</p>
-</dd></dl>
-
 <dl class="py class">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.surge.storm.</span></span><span class="sig-name descname"><span class="pre">Storm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ATCF'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm" title="Link to this definition">¶</a></dt>
-<dd><p>Storm data object</p>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">Storm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ATCF'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Storm data object</p>
 <p>This object contains a time series of time data that describe a particular
 storm.  This includes the attributes below and the ability to read from
 multiple sources for data such as the U.S. National Hurricane Center (NHC),
@@ -131,6 +157,13 @@ Department (IMD).  This class can then write out in any of these formats,
 construct the wind and pressure fields using a supported parameterized
 model, or output the GeoClaw supported storm format used for running storm
 surge simulations.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Storm</span></code> is a thin compatibility wrapper: it holds a
+<a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack" title="clawpack.geoclaw.met.track.StormTrack"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code></a> (plus a
+<a class="reference internal" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing" title="clawpack.geoclaw.met.parametric.ParametricMetForcing"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametricMetForcing</span></code></a> for the
+parameterized/track path) and a
+<a class="reference internal" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing" title="clawpack.geoclaw.met.gridded.GriddedMetForcing"><code class="xref py py-class docutils literal notranslate"><span class="pre">GriddedMetForcing</span></code></a> for the gridded
+(data) path, and exposes every legacy attribute as a property delegating to
+the appropriate underlying object.</p>
 <p><em>TODO:</em>  Add description of unit handling</p>
 <dl class="field-list simple">
 <dt class="field-odd">Attributes<span class="colon">:</span></dt>
@@ -173,9 +206,544 @@ read routine.</p></li>
 </ul>
 </dd>
 </dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.ID">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ID</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.ID" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.basin">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">basin</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.basin" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.category">
-<span class="sig-name descname"><span class="pre">category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">categorization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'NHC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cat_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.category" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.category">
+<span class="sig-name descname"><span class="pre">category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">categorization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'NHC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cat_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.category" title="Link to this definition">¶</a></dt>
+<dd><p>Categorize the storm (delegates to <code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.category()</span></code>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.central_pressure">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">central_pressure</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.central_pressure" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.classification">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">classification</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.classification" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.crop_extent">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">crop_extent</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.crop_extent" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.event">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">event</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.event" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.eye_location">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">eye_location</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.eye_location" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.file_format">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_format</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.file_format" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.file_paths">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_paths</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.file_paths" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.max_wind_radius">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">max_wind_radius</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.max_wind_radius" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.max_wind_speed">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">max_wind_speed</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.max_wind_speed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_fill_action">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_fill_action</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_fill_action" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_fill_value">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_fill_value</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_fill_value" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_lon_wrap">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_lon_wrap</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_lon_wrap" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_time_name">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_time_name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_time_name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_time_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_time_offset</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_time_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_variable_map">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_variable_map</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_variable_map" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_x_name">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_x_name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_x_name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_y_increasing">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_y_increasing</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_y_increasing" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.met_y_name">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">met_y_name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.met_y_name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.name">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.plot">
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.plot" title="Link to this definition">¶</a></dt>
+<dd><p>Plot this storm’s track (delegates to <code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.plot()</span></code>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.ramp_width">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ramp_width</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.ramp_width" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read">
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'atcf'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read" title="Link to this definition">¶</a></dt>
+<dd><p>Read in storm data from <em>path</em> with format <em>file_format</em></p>
+<dl class="field-list simple">
+<dt class="field-odd">Input<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>path</em> (string) Path to data file.</p></li>
+<li><p><em>file_format</em> (string) Format of the data file.  See list of
+supported formats for a list of valid strings.  Defaults to
+“hurdat”.</p></li>
+<li><p><em>kwargs</em> (dict) Keyword dictionary for additional arguments that can
+be passed down to the appropriate read functions.  Please refer to
+the specific routine for a list of valid options.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><em>ValueError</em> If the <em>file_format</em> requested does not match any of
+the available supported formats a <em>ValueError</em> is raised.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_atcf">
+<span class="sig-name descname"><span class="pre">read_atcf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_atcf" title="Link to this definition">¶</a></dt>
+<dd><p>Read in an ATCF formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_atcf()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_data">
+<span class="sig-name descname"><span class="pre">read_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_data" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a data-derived (gridded) storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">GriddedMetForcing.read_data()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_geoclaw">
+<span class="sig-name descname"><span class="pre">read_geoclaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_geoclaw" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a GeoClaw formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">ParametricMetForcing.read_geoclaw()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_hurdat">
+<span class="sig-name descname"><span class="pre">read_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_hurdat" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a HURDAT formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_hurdat()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_ibtracs">
+<span class="sig-name descname"><span class="pre">read_ibtracs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_ibtracs" title="Link to this definition">¶</a></dt>
+<dd><p>Read in an IBTrACS formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_ibtracs()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_imd">
+<span class="sig-name descname"><span class="pre">read_imd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_imd" title="Link to this definition">¶</a></dt>
+<dd><p>Read in an IMD formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_imd()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_jma">
+<span class="sig-name descname"><span class="pre">read_jma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_jma" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a JMA formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_jma()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.read_tcvitals">
+<span class="sig-name descname"><span class="pre">read_tcvitals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.read_tcvitals" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a TCVITALS formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_tcvitals()</span></code>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.scaling">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scaling</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.scaling" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.storm_radius">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">storm_radius</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.storm_radius" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.storm_time_scale">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">storm_time_scale</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.storm_time_scale" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.t">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">t</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.t" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.time_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">time_offset</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.time_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.wind_speeds">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">wind_speeds</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.wind_speeds" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write">
+<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'geoclaw'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write" title="Link to this definition">¶</a></dt>
+<dd><p>Write out the storm data to <em>path</em> in format <em>file_format</em></p>
+<dl class="field-list simple">
+<dt class="field-odd">Input<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>path</em> (string) Path to data file.</p></li>
+<li><p><em>file_format</em> (string) Format of the data file.  See list of
+supported formats for a list of valid strings.  Defaults to
+“geoclaw”.</p></li>
+<li><p><em>kwargs</em> (dict) Keyword dictionary for additional arguments that can
+be passed down to the appropriate write functions.  Please refer to
+the specific routine for a list of valid options.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><em>ValueError</em> If the <em>file_format</em> requested does not match any of
+the available supported formats a <em>ValueError</em> is raised.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_atcf">
+<span class="sig-name descname"><span class="pre">write_atcf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_atcf" title="Link to this definition">¶</a></dt>
+<dd><p>(Not implemented) Write out a ATCF formatted storm file.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_data">
+<span class="sig-name descname"><span class="pre">write_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_data" title="Link to this definition">¶</a></dt>
+<dd><p>Write out a data-derived (gridded) storm descriptor (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">GriddedMetForcing.write_data()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_geoclaw">
+<span class="sig-name descname"><span class="pre">write_geoclaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_geoclaw" title="Link to this definition">¶</a></dt>
+<dd><p>Write out a GeoClaw formatted storm file (delegates to
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">ParametricMetForcing.write_geoclaw()</span></code>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_hurdat">
+<span class="sig-name descname"><span class="pre">write_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_hurdat" title="Link to this definition">¶</a></dt>
+<dd><p>(Not implemented) Write out a HURDAT formatted storm file.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_imd">
+<span class="sig-name descname"><span class="pre">write_imd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_imd" title="Link to this definition">¶</a></dt>
+<dd><p>(Not implemented) Write out an IMD formatted storm file.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_jma">
+<span class="sig-name descname"><span class="pre">write_jma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_jma" title="Link to this definition">¶</a></dt>
+<dd><p>(Not implemented) Write out a JMA formatted storm file.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.write_tcvitals">
+<span class="sig-name descname"><span class="pre">write_tcvitals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.write_tcvitals" title="Link to this definition">¶</a></dt>
+<dd><p>(Not implemented) Write out a TCVITALS formatted storm file.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.x_shift">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">x_shift</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.x_shift" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.Storm.y_shift">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">y_shift</span></span><a class="headerlink" href="#clawpack.geoclaw.met.storm.Storm.y_shift" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.available_formats">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">available_formats</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.available_formats" title="Link to this definition">¶</a></dt>
+<dd><p>Construct a string suitable for listing available storm file formats.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.available_models">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">available_models</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.available_models" title="Link to this definition">¶</a></dt>
+<dd><p>Construct a string listing the available parameterized-forcing models.</p>
+<p>The models are split into those supported by the GeoClaw Fortran code and
+those implemented in Python (currently none), both clearly labeled.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.cle_2015">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">cle_2015</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">storm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.cle_2015" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.construct_fields">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">construct_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">storm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'holland_1980'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.construct_fields" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.holland_1980">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">holland_1980</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">storm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.holland_1980" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.storm.holland_2010">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.storm.</span></span><span class="sig-name descname"><span class="pre">holland_2010</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">storm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.storm.holland_2010" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-clawpack.geoclaw.met.track">
+<span id="track-and-stormtrack"></span><h2>Track and StormTrack<a class="headerlink" href="#module-clawpack.geoclaw.met.track" title="Link to this heading">¶</a></h2>
+<p>Track and StormTrack objects for meteorological forcing.</p>
+<p>This module defines the <code class="docutils literal notranslate"><span class="pre">Track</span></code> and <code class="docutils literal notranslate"><span class="pre">StormTrack</span></code> objects used by the
+meteorological-forcing refactor along with the track-format readers that
+produce a <code class="docutils literal notranslate"><span class="pre">StormTrack</span></code> (ATCF, HURDAT, IBTrACS, JMA, TCVITALS).  The parsing
+logic here is moved verbatim from the original <code class="docutils literal notranslate"><span class="pre">Storm</span></code> readers so the parsed
+values (and any downstream emitted bytes) are byte-for-byte identical.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">Track</span></code> is a generic evolving spatial feature (a center location over
+time).  A <code class="docutils literal notranslate"><span class="pre">StormTrack</span></code> adds storm-specific metadata (intensity, radii,
+classification, basin).  The time axis is a NumPy <code class="docutils literal notranslate"><span class="pre">datetime64</span></code> array,
+uniform with the gridded field axis (see <code class="docutils literal notranslate"><span class="pre">met_forcing_refactor.md</span></code> Section
+6).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">Basin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Canonical tropical-cyclone basin, independent of source vocabulary.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.CENTRAL_PACIFIC">
+<span class="sig-name descname"><span class="pre">CENTRAL_PACIFIC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'central_pacific'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.CENTRAL_PACIFIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.EAST_PACIFIC">
+<span class="sig-name descname"><span class="pre">EAST_PACIFIC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'east_pacific'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.EAST_PACIFIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.NORTH_ATLANTIC">
+<span class="sig-name descname"><span class="pre">NORTH_ATLANTIC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'north_atlantic'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.NORTH_ATLANTIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.NORTH_INDIAN">
+<span class="sig-name descname"><span class="pre">NORTH_INDIAN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'north_indian'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.NORTH_INDIAN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.SOUTHERN_HEMISPHERE">
+<span class="sig-name descname"><span class="pre">SOUTHERN_HEMISPHERE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'southern_hemisphere'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.SOUTHERN_HEMISPHERE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.SOUTH_ATLANTIC">
+<span class="sig-name descname"><span class="pre">SOUTH_ATLANTIC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'south_atlantic'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.SOUTH_ATLANTIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.SOUTH_INDIAN">
+<span class="sig-name descname"><span class="pre">SOUTH_INDIAN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'south_indian'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.SOUTH_INDIAN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.SOUTH_PACIFIC">
+<span class="sig-name descname"><span class="pre">SOUTH_PACIFIC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'south_pacific'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.SOUTH_PACIFIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.UNKNOWN">
+<span class="sig-name descname"><span class="pre">UNKNOWN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unknown'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.UNKNOWN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Basin.WEST_PACIFIC">
+<span class="sig-name descname"><span class="pre">WEST_PACIFIC</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'west_pacific'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.Basin.WEST_PACIFIC" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.NoDataError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">NoDataError</span></span><a class="headerlink" href="#clawpack.geoclaw.met.track.NoDataError" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></p>
+<p>Exception to raise when no valid data in input file</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">StormStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Canonical storm status (development stage), not Saffir-Simpson category.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.DISSIPATING">
+<span class="sig-name descname"><span class="pre">DISSIPATING</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dissipating'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.DISSIPATING" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.DISTURBANCE">
+<span class="sig-name descname"><span class="pre">DISTURBANCE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'disturbance'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.DISTURBANCE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.EXTRATROPICAL">
+<span class="sig-name descname"><span class="pre">EXTRATROPICAL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'extratropical'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.EXTRATROPICAL" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.HURRICANE">
+<span class="sig-name descname"><span class="pre">HURRICANE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'hurricane'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.HURRICANE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.INLAND">
+<span class="sig-name descname"><span class="pre">INLAND</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'inland'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.INLAND" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.LOW">
+<span class="sig-name descname"><span class="pre">LOW</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'low'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.LOW" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.SUBTROPICAL_DEPRESSION">
+<span class="sig-name descname"><span class="pre">SUBTROPICAL_DEPRESSION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'subtropical_depression'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.SUBTROPICAL_DEPRESSION" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.SUBTROPICAL_STORM">
+<span class="sig-name descname"><span class="pre">SUBTROPICAL_STORM</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'subtropical_storm'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.SUBTROPICAL_STORM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.SUPER_TYPHOON">
+<span class="sig-name descname"><span class="pre">SUPER_TYPHOON</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'super_typhoon'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.SUPER_TYPHOON" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.TROPICAL_CYCLONE">
+<span class="sig-name descname"><span class="pre">TROPICAL_CYCLONE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'tropical_cyclone'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.TROPICAL_CYCLONE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.TROPICAL_DEPRESSION">
+<span class="sig-name descname"><span class="pre">TROPICAL_DEPRESSION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'tropical_depression'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.TROPICAL_DEPRESSION" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.TROPICAL_STORM">
+<span class="sig-name descname"><span class="pre">TROPICAL_STORM</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'tropical_storm'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.TROPICAL_STORM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.TROPICAL_WAVE">
+<span class="sig-name descname"><span class="pre">TROPICAL_WAVE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'tropical_wave'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.TROPICAL_WAVE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.TYPHOON">
+<span class="sig-name descname"><span class="pre">TYPHOON</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'typhoon'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.TYPHOON" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormStatus.UNKNOWN">
+<span class="sig-name descname"><span class="pre">UNKNOWN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unknown'</span></em><a class="headerlink" href="#clawpack.geoclaw.met.track.StormStatus.UNKNOWN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">StormTrack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#clawpack.geoclaw.met.track.Track" title="clawpack.geoclaw.met.track.Track"><code class="xref py py-class docutils literal notranslate"><span class="pre">Track</span></code></a></p>
+<p>A <a class="reference internal" href="#clawpack.geoclaw.met.track.Track" title="clawpack.geoclaw.met.track.Track"><code class="xref py py-class docutils literal notranslate"><span class="pre">Track</span></code></a> carrying storm-specific metadata.</p>
+<p>Adds intensity-like parameters (<code class="docutils literal notranslate"><span class="pre">max_wind_speed</span></code>, <code class="docutils literal notranslate"><span class="pre">max_wind_radius</span></code>,
+<code class="docutils literal notranslate"><span class="pre">central_pressure</span></code>, <code class="docutils literal notranslate"><span class="pre">storm_radius</span></code>) and optional descriptors
+(<code class="docutils literal notranslate"><span class="pre">classification</span></code>, <code class="docutils literal notranslate"><span class="pre">basin</span></code>, <code class="docutils literal notranslate"><span class="pre">wind_speeds</span></code>).  Supports both tropical
+and extratropical systems.  The track-format readers below are classmethods
+that produce a populated <code class="docutils literal notranslate"><span class="pre">StormTrack</span></code>.</p>
+<p>Quadrant wind radii, where the source provides them, are in
+<code class="docutils literal notranslate"><span class="pre">wind_radii</span></code> with shape <code class="docutils literal notranslate"><span class="pre">(n_times,</span> <span class="pre">n_thresholds,</span> <span class="pre">4)</span></code> in metres, the last
+axis ordered NE, SE, SW, NW (<code class="xref py py-data docutils literal notranslate"><span class="pre">WIND_RADII_QUADRANTS</span></code>) and the middle
+axis matching <code class="docutils literal notranslate"><span class="pre">wind_radii_thresholds</span></code> (34/50/64 kt as m/s).  <code class="docutils literal notranslate"><span class="pre">np.nan</span></code>
+means <em>not reported</em>.  Note the archives differ on whether a zero is data:
+HURDAT2 has an explicit <code class="docutils literal notranslate"><span class="pre">-999</span></code> for unknown, so a zero radius there is a
+real zero and is kept; ATCF leaves an unavailable quadrant as <code class="docutils literal notranslate"><span class="pre">0</span></code>, which
+is indistinguishable from a genuine zero, so those become <code class="docutils literal notranslate"><span class="pre">np.nan</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">basin</span></code> and <code class="docutils literal notranslate"><span class="pre">classification</span></code> remain the source’s own strings.  For
+comparisons across formats use <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack.basin_standard" title="clawpack.geoclaw.met.track.StormTrack.basin_standard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">basin_standard()</span></code></a> and <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack.status" title="clawpack.geoclaw.met.track.StormTrack.status"><code class="xref py py-meth docutils literal notranslate"><span class="pre">status()</span></code></a>,
+which map onto the <a class="reference internal" href="#clawpack.geoclaw.met.track.Basin" title="clawpack.geoclaw.met.track.Basin"><code class="xref py py-class docutils literal notranslate"><span class="pre">Basin</span></code></a> and <a class="reference internal" href="#clawpack.geoclaw.met.track.StormStatus" title="clawpack.geoclaw.met.track.StormStatus"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormStatus</span></code></a> enums.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.basin_standard">
+<span class="sig-name descname"><span class="pre">basin_standard</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.basin_standard" title="Link to this definition">¶</a></dt>
+<dd><p>This track’s basin as a <a class="reference internal" href="#clawpack.geoclaw.met.track.Basin" title="clawpack.geoclaw.met.track.Basin"><code class="xref py py-class docutils literal notranslate"><span class="pre">Basin</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">Basin.UNKNOWN</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.category">
+<span class="sig-name descname"><span class="pre">category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">categorization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'NHC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cat_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.category" title="Link to this definition">¶</a></dt>
 <dd><p>Categorizes storm based on relevant storm data</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
@@ -198,8 +766,8 @@ storm.</p></li>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.plot">
-<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">categorization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cat_colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_swath</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_system</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'red'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.plot" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.plot">
+<span class="sig-name descname"><span class="pre">plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">categorization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cat_colors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_swath</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_system</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'red'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.plot" title="Link to this definition">¶</a></dt>
 <dd><p>Plot this storm’s track in the given axes object</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
@@ -242,33 +810,8 @@ is False.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read">
-<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'atcf'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read" title="Link to this definition">¶</a></dt>
-<dd><p>Read in storm data from <em>path</em> with format <em>file_format</em></p>
-<dl class="field-list simple">
-<dt class="field-odd">Input<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to data file.</p></li>
-<li><p><em>file_format</em> (string) Format of the data file.  See list of
-supported formats for a list of valid strings.  Defaults to
-“hurdat”.</p></li>
-<li><p><em>kwargs</em> (dict) Keyword dictionary for additional arguments that can
-be passed down to the appropriate read functions.  Please refer to
-the specific routine for a list of valid options.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><ul class="simple">
-<li><p><em>ValueError</em> If the <em>file_format</em> requested does not match any of
-the available supported formats a <em>ValueError</em> is raised.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_atcf">
-<span class="sig-name descname"><span class="pre">read_atcf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_atcf" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.read_atcf">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_atcf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.read_atcf" title="Link to this definition">¶</a></dt>
 <dd><p>Read in a ATCF formatted storm file</p>
 <p>ATCF format has storm stored individually so there is no support for
 multiple storms in a particular file.</p>
@@ -283,43 +826,15 @@ multiple storms in a particular file.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_data">
-<span class="sig-name descname"><span class="pre">read_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_data" title="Link to this definition">¶</a></dt>
-<dd><p>Read in a data derived storm data information file</p>
-<dl class="field-list simple">
-<dt class="field-odd">Input<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be read.</p></li>
-<li><p><em>verbose</em> (bool) Output more info regarding reading.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_geoclaw">
-<span class="sig-name descname"><span class="pre">read_geoclaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_geoclaw" title="Link to this definition">¶</a></dt>
-<dd><p>Read in a GeoClaw formatted storm file</p>
-<p>GeoClaw storm files are read in by the Fortran code and are not meant
-to be human readable.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Input<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be read.</p></li>
-<li><p><em>verbose</em> (bool) Output more info regarding reading.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_hurdat">
-<span class="sig-name descname"><span class="pre">read_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_hurdat" title="Link to this definition">¶</a></dt>
-<dd><p>Read in HURDAT formatted storm file</p>
-<p>This is the current version of HURDAT data available (HURDAT 2).  Note
-that this assumes there is only one storm in the file (includes the
-header information though).  Future features will be added that will allow for
-a file to be read with multiple storms defined.</p>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.read_hurdat">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.read_hurdat" title="Link to this definition">¶</a></dt>
+<dd><p>Read a HURDAT2 formatted storm file.</p>
+<p>This is the current version of HURDAT data available (HURDAT 2).  The
+archives NOAA/AOML distributes hold <em>every</em> storm in a basin in one file
+(~2000 storms for the Atlantic, 1851-present), so pass a selector to pick
+one; a file containing a single storm needs no selector.  Use
+<a class="reference internal" href="#clawpack.geoclaw.met.track.iter_hurdat" title="clawpack.geoclaw.met.track.iter_hurdat"><code class="xref py py-func docutils literal notranslate"><span class="pre">iter_hurdat()</span></code></a> to walk every storm, or <a class="reference internal" href="#clawpack.geoclaw.met.track.catalog_hurdat" title="clawpack.geoclaw.met.track.catalog_hurdat"><code class="xref py py-func docutils literal notranslate"><span class="pre">catalog_hurdat()</span></code></a> for an
+index of what a file contains.</p>
 <p>For more details on the HURDAT format and getting data see</p>
 <p><a class="reference external" href="http://www.aoml.noaa.gov/hrd/hurdat/Data_Storm.html">http://www.aoml.noaa.gov/hrd/hurdat/Data_Storm.html</a></p>
 <dl class="field-list simple">
@@ -327,21 +842,25 @@ a file to be read with multiple storms defined.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><em>path</em> (string) Path to the file to be read.</p></li>
 <li><p><em>verbose</em> (bool) Output more info regarding reading.</p></li>
+<li><p><em>storm_id</em> (string) ATCF-style id to select, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;AL092008&quot;</span></code>.</p></li>
+<li><p><em>name</em> (string) Storm name to select, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;IKE&quot;</span></code>
+(case-insensitive).</p></li>
+<li><p><em>year</em> (int) Season to select; combine with <em>name</em> when a name has
+been reused across seasons.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><em>ValueError</em> If the method cannot find the name/year matching the
-storm or they are not provided when <em>single_storm == False</em> then a
-value error is risen.</p></li>
+<li><p><em>ValueError</em> If no storm matches the selector, or if the file holds
+more than one storm and no selector narrows it to exactly one.</p></li>
 </ul>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_ibtracs">
-<span class="sig-name descname"><span class="pre">read_ibtracs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agency_pref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['wmo',</span> <span class="pre">'usa',</span> <span class="pre">'tokyo',</span> <span class="pre">'newdelhi',</span> <span class="pre">'reunion',</span> <span class="pre">'bom',</span> <span class="pre">'nadi',</span> <span class="pre">'wellington',</span> <span class="pre">'cma',</span> <span class="pre">'hko',</span> <span class="pre">'ds824',</span> <span class="pre">'td9636',</span> <span class="pre">'td9635',</span> <span class="pre">'neumann',</span> <span class="pre">'mlc']</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_ibtracs" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.read_ibtracs">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_ibtracs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agency_pref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.read_ibtracs" title="Link to this definition">¶</a></dt>
 <dd><p>Read in IBTrACS formatted storm file</p>
 <p>This reads in the netcdf-formatted IBTrACS v4 data. You must either pass
 the <em>sid</em> of the storm (a unique identifier supplied by IBTrACS) OR
@@ -398,8 +917,8 @@ does not uniquely identify storm.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_imd">
-<span class="sig-name descname"><span class="pre">read_imd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_imd" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.read_imd">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_imd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.read_imd" title="Link to this definition">¶</a></dt>
 <dd><dl class="simple">
 <dt>Extract relevant hurricane data from IMD file</dt><dd><p>and update storm fields with proper values.</p>
 </dd>
@@ -415,8 +934,8 @@ does not uniquely identify storm.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_jma">
-<span class="sig-name descname"><span class="pre">read_jma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_jma" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.read_jma">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_jma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.read_jma" title="Link to this definition">¶</a></dt>
 <dd><p>Read in JMA formatted storm file</p>
 <p>Note that only files that contain one storm are currently supported.</p>
 <p>For more details on the JMA format and getting data see</p>
@@ -439,8 +958,8 @@ value error is risen.</p></li>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.read_tcvitals">
-<span class="sig-name descname"><span class="pre">read_tcvitals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.read_tcvitals" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.read_tcvitals">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_tcvitals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.read_tcvitals" title="Link to this definition">¶</a></dt>
 <dd><dl class="simple">
 <dt>Extract relevant hurricane data from TCVITALS file</dt><dd><p>and update storm fields with proper values.</p>
 </dd>
@@ -456,52 +975,298 @@ value error is risen.</p></li>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write">
-<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'geoclaw'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write" title="Link to this definition">¶</a></dt>
-<dd><p>Write out the storm data to <em>path</em> in format <em>file_format</em></p>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.StormTrack.status">
+<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.StormTrack.status" title="Link to this definition">¶</a></dt>
+<dd><p>Per-time storm status as <a class="reference internal" href="#clawpack.geoclaw.met.track.StormStatus" title="clawpack.geoclaw.met.track.StormStatus"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormStatus</span></code></a> values.</p>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> when the source carried no classification.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Track">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">Track</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.Track" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Generic evolving feature with a spatial center over time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>t</em> (ndarray) datetime64 array of times for each track point.</p></li>
+<li><p><em>center</em> (ndarray(:, :)) <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">2)</span></code> array of <code class="docutils literal notranslate"><span class="pre">(lon,</span> <span class="pre">lat)</span></code>.  For a
+tropical cyclone this is the eye; for other systems it is the central
+point (e.g. a pressure minimum).</p></li>
+<li><p><em>name</em>, <em>id</em>, <em>event</em> optional metadata.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Track.ID">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ID</span></span><a class="headerlink" href="#clawpack.geoclaw.met.track.Track.ID" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Track.eye_location">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">eye_location</span></span><a class="headerlink" href="#clawpack.geoclaw.met.track.Track.eye_location" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Track.file_format">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_format</span></span><a class="headerlink" href="#clawpack.geoclaw.met.track.Track.file_format" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Track.file_paths">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_paths</span></span><a class="headerlink" href="#clawpack.geoclaw.met.track.Track.file_paths" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.Track.time_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">time_offset</span></span><a class="headerlink" href="#clawpack.geoclaw.met.track.Track.time_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.catalog_hurdat">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">catalog_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.catalog_hurdat" title="Link to this definition">¶</a></dt>
+<dd><p>Index of the storms in a HURDAT2 file, as a <code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>.</p>
+<p>Columns: <code class="docutils literal notranslate"><span class="pre">storm_id</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">year</span></code>, <code class="docutils literal notranslate"><span class="pre">basin</span></code>, <code class="docutils literal notranslate"><span class="pre">num_records</span></code>,
+<code class="docutils literal notranslate"><span class="pre">t_start</span></code>, <code class="docutils literal notranslate"><span class="pre">t_end</span></code>.  Reads only each storm’s first and last record, so it
+is much cheaper than building every track – use it to decide what to run
+before running it.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.catalog_ibtracs">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">catalog_ibtracs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.catalog_ibtracs" title="Link to this definition">¶</a></dt>
+<dd><p>Index of the storms in an IBTrACS file, as a <code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code>.</p>
+<p>Columns: <code class="docutils literal notranslate"><span class="pre">sid</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">season</span></code>, <code class="docutils literal notranslate"><span class="pre">basin</span></code>, <code class="docutils literal notranslate"><span class="pre">num_records</span></code>,
+<code class="docutils literal notranslate"><span class="pre">t_start</span></code>, <code class="docutils literal notranslate"><span class="pre">t_end</span></code>, <code class="docutils literal notranslate"><span class="pre">max_wind</span></code> (m/s, from <code class="docutils literal notranslate"><span class="pre">wmo_wind</span></code> where present).
+Reads summary variables only, so it is far cheaper than building every
+track – use it to decide what to run before running it.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.fill_rad_w_other_source">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">fill_rad_w_other_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_targ</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_fill</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interp_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.fill_rad_w_other_source" title="Link to this definition">¶</a></dt>
+<dd><p>Fill in storm radius variable (<em>max_wind_radius</em> or <em>storm_radius</em>) with values from another source. i.e.
+if you have missing radii in IBTrACS, you can fill with ATCF.
+This function will assume <em>storm_fill</em> has more non-missing
+values than <em>storm_targ</em> for this particular radius variable.
+Thus, it first attempts to interpolate the variable in <em>storm_fill</em>
+to the desired timestep. If that is missing, it tries to interpolate
+the non-missing values of the variable in <em>storm_targ</em>. If that
+also fails, it returns <code class="docutils literal notranslate"><span class="pre">np.nan</span></code>. The proper usage of this
+function is to wrap it such that you can pass a function
+with (<em>t</em>, <em>storm</em>) arguments to <em>max_wind_radius_fill</em> or
+<em>storm_radius_fill</em> when calling <em>write_geoclaw</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to data file.</p></li>
-<li><p><em>file_format</em> (string) Format of the data file.  See list of
-supported formats for a list of valid strings.  Defaults to
-“geoclaw”.</p></li>
-<li><p><em>kwargs</em> (dict) Keyword dictionary for additional arguments that can
-be passed down to the appropriate write functions.  Please refer to
-the specific routine for a list of valid options.</p></li>
+<li><p><em>t</em> (np.datetime64) the time corresponding to
+a missing value of <em>max_wind_radius</em> or <em>storm_radius</em></p></li>
+<li><p><em>storm_targ</em> (<code class="xref py py-class docutils literal notranslate"><span class="pre">clawpack.geoclaw.storm.Storm</span></code>) storm
+that has missing values you want to fill</p></li>
+<li><p><em>storm_fill</em> (<code class="xref py py-class docutils literal notranslate"><span class="pre">clawpack.geoclaw.storm.Storm</span></code>) storm
+that has non-missing values you want to use to fill <em>storm_targ</em></p></li>
+<li><p><em>var</em> (str) Either ‘max_wind_radius’ or ‘storm_radius’</p></li>
+<li><p><em>interp_kwargs</em> (dict) Additional keywords passed to scipy’s
+interpolator.</p></li>
 </ul>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><em>ValueError</em> If the <em>file_format</em> requested does not match any of
-the available supported formats a <em>ValueError</em> is raised.</p></li>
+<li><p>(float) value to use to fill this time point in <em>storm_targ</em>.
+<code class="docutils literal notranslate"><span class="pre">np.nan</span></code> if still missing after using <em>storm_fill</em> to fill, so a
+failed fill is skipped by <code class="docutils literal notranslate"><span class="pre">write_geoclaw</span></code> rather than written out.</p></li>
 </ul>
 </dd>
+<dt class="field-odd">Examples<span class="colon">:</span></dt>
+<dd class="field-odd"><p></p></dd>
 </dl>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">storm_ibtracs</span> <span class="o">=</span> <span class="n">Storm</span><span class="p">(</span><span class="n">file_format</span><span class="o">=</span><span class="s1">'IBTrACS'</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'path_to_ibtracs.nc'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sid</span><span class="o">=</span><span class="s1">'2018300N26315'</span><span class="p">)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">storm_atcf</span> <span class="o">=</span> <span class="n">Storm</span><span class="p">(</span><span class="n">file_format</span><span class="o">=</span><span class="s1">'ATCF'</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'path_to_atcf.dat'</span><span class="p">)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">fill_mwr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">storm</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">fill_rad_w_other_source</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">storm</span><span class="p">,</span> <span class="n">storm_atcf</span><span class="p">,</span> <span class="s1">'max_wind_radius'</span><span class="p">)</span>
+
+<span class="gp">&gt;&gt;&gt; </span><span class="n">storm_ibtracs</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">file_format</span> <span class="o">=</span> <span class="s1">'geoclaw'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="s1">'out_path.storm'</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">max_wind_radius_fill</span> <span class="o">=</span> <span class="n">fill_mwr</span><span class="p">)</span>
+</pre></div>
+</div>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_atcf">
-<span class="sig-name descname"><span class="pre">write_atcf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_atcf" title="Link to this definition">¶</a></dt>
-<dd><p>Write out a ATCF formatted storm file</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.iter_hurdat">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">iter_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.iter_hurdat" title="Link to this definition">¶</a></dt>
+<dd><p>Iterate the storms in a HURDAT2 file as <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack" title="clawpack.geoclaw.met.track.StormTrack"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code></a> objects.</p>
+<p>One pass over the file, yielding in file order.  Every filter is optional and
+they combine; <code class="docutils literal notranslate"><span class="pre">years</span></code> accepts an int or any iterable of ints, so a season
+range is <code class="docutils literal notranslate"><span class="pre">years=range(1980,</span> <span class="pre">2026)</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be written.</p></li>
-<li><p><em>verbose</em> (bool) Print out additional information when writing.</p></li>
+<li><p><em>path</em> (string) Path to a HURDAT2 file (one or many storms).</p></li>
+<li><p><em>storm_ids</em> (iterable) ATCF-style ids to keep, e.g. <code class="docutils literal notranslate"><span class="pre">[&quot;AL092008&quot;]</span></code>.</p></li>
+<li><p><em>names</em> (iterable) Storm names to keep (case-insensitive).</p></li>
+<li><p><em>years</em> (int or iterable) Seasons to keep.</p></li>
+<li><p><em>basins</em> (string or iterable) Two-letter basin codes to keep.</p></li>
+<li><p><em>verbose</em> (bool) Print each storm as it is read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Output<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p>Generator of <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack" title="clawpack.geoclaw.met.track.StormTrack"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code></a>, each with <code class="docutils literal notranslate"><span class="pre">file_format</span> <span class="pre">=</span> <span class="pre">&quot;hurdat&quot;</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Missing RMW/ROCI is warned about once for the whole iteration rather than
+once per storm; HURDAT2 never carries either.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.iter_ibtracs">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">iter_ibtracs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">basin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agency_pref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_invalid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.iter_ibtracs" title="Link to this definition">¶</a></dt>
+<dd><p>Iterate storms in an IBTrACS v4 netCDF file as :class:<a href="#id1"><span class="problematic" id="id2">`</span></a>StormTrack`s.</p>
+<p>Opens the file once and slices per storm, rather than re-scanning it for
+every <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack.read_ibtracs" title="clawpack.geoclaw.met.track.StormTrack.read_ibtracs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_ibtracs()</span></code></a> call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Input<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>path</em> (string) Path to an IBTrACS v4 netCDF file.</p></li>
+<li><p><em>basin</em> (string or iterable) Two-letter basin code(s) of storm <em>origin</em>,
+e.g. <code class="docutils literal notranslate"><span class="pre">&quot;NA&quot;</span></code>; matches what the reader stores as <code class="docutils literal notranslate"><span class="pre">basin</span></code>.</p></li>
+<li><p><em>years</em> (int or iterable) Seasons to keep, e.g. <code class="docutils literal notranslate"><span class="pre">range(1980,</span> <span class="pre">2026)</span></code>.</p></li>
+<li><p><em>sids</em> (iterable) IBTrACS storm ids to keep.</p></li>
+<li><p><em>names</em> (iterable) Storm names to keep (case-insensitive).</p></li>
+<li><p><em>agency_pref</em> (list) As <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack.read_ibtracs" title="clawpack.geoclaw.met.track.StormTrack.read_ibtracs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">StormTrack.read_ibtracs()</span></code></a>.</p></li>
+<li><p><em>skip_invalid</em> (bool) Skip storms with no time at which both a wind and a
+pressure were reported, instead of raising.  Load-bearing over a whole
+basin: such storms exist, and one of them should not abort the sweep.</p></li>
+<li><p><em>verbose</em> (bool) Report each storm as it is read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Output<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p>Generator of <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack" title="clawpack.geoclaw.met.track.StormTrack"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code></a>, in file order.</p></li>
 </ul>
 </dd>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_data">
-<span class="sig-name descname"><span class="pre">write_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_data" title="Link to this definition">¶</a></dt>
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.standardize_basin">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">standardize_basin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">code</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'atcf'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.standardize_basin" title="Link to this definition">¶</a></dt>
+<dd><p>Map a format’s basin <em>code</em> onto a <a class="reference internal" href="#clawpack.geoclaw.met.track.Basin" title="clawpack.geoclaw.met.track.Basin"><code class="xref py py-class docutils literal notranslate"><span class="pre">Basin</span></code></a>.</p>
+<p>Unrecognized codes give <code class="docutils literal notranslate"><span class="pre">Basin.UNKNOWN</span></code> rather than raising: a new or
+misspelled code in an archive should not stop a track from being read.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.track.standardize_status">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.track.</span></span><span class="sig-name descname"><span class="pre">standardize_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">code</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'atcf'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.track.standardize_status" title="Link to this definition">¶</a></dt>
+<dd><p>Map a format’s status <em>code</em> onto a <a class="reference internal" href="#clawpack.geoclaw.met.track.StormStatus" title="clawpack.geoclaw.met.track.StormStatus"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormStatus</span></code></a>.</p>
+<p>Unrecognized codes give <code class="docutils literal notranslate"><span class="pre">StormStatus.UNKNOWN</span></code> rather than raising.</p>
+</dd></dl>
+
+</section>
+<section id="module-clawpack.geoclaw.met.parametric">
+<span id="parametric-met-forcing"></span><h2>Parametric met forcing<a class="headerlink" href="#module-clawpack.geoclaw.met.parametric" title="Link to this heading">¶</a></h2>
+<p>Parameterized meteorological forcing.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ParametricMetForcing</span></code> holds a <a class="reference internal" href="#clawpack.geoclaw.met.track.Track" title="clawpack.geoclaw.met.track.Track"><code class="xref py py-class docutils literal notranslate"><span class="pre">Track</span></code></a>
+(or <a class="reference internal" href="#clawpack.geoclaw.met.track.StormTrack" title="clawpack.geoclaw.met.track.StormTrack"><code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code></a>), a model identifier, and
+model configuration.  It provides the GeoClaw parametric-forcing reader
+(<code class="docutils literal notranslate"><span class="pre">read_geoclaw</span></code>) and writer (<code class="docutils literal notranslate"><span class="pre">write_geoclaw</span></code>), both moved verbatim from the
+original <code class="docutils literal notranslate"><span class="pre">Storm</span></code> implementation so the emitted bytes stay identical.</p>
+<p><code class="docutils literal notranslate"><span class="pre">time_offset</span></code> is Python-to-Fortran conversion metadata resolved at the write
+boundary exactly as before (it is stored on the track’s shared <code class="docutils literal notranslate"><span class="pre">_Meta</span></code> and
+proxied here).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.parametric.</span></span><span class="sig-name descname"><span class="pre">ParametricMetForcing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">track</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Forcing generated from a parameterized model referencing a track.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Attributes<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>track</em> (<code class="xref py py-class docutils literal notranslate"><span class="pre">StormTrack</span></code>) The track/event the forcing references.</p></li>
+<li><p><em>model</em> (str) Model identifier (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;holland80&quot;</span></code>).  Not required by
+the GeoClaw writer, which emits the compact track-parameter file.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.central_pressure">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">central_pressure</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.central_pressure" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.eye_location">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">eye_location</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.eye_location" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.file_format">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_format</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.file_format" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.file_paths">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_paths</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.file_paths" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.max_wind_radius">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">max_wind_radius</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.max_wind_radius" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.max_wind_speed">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">max_wind_speed</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.max_wind_speed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.name">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.name" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_geoclaw">
-<span class="sig-name descname"><span class="pre">write_geoclaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_geoclaw" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.read_geoclaw">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_geoclaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.read_geoclaw" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a GeoClaw formatted storm file</p>
+<p>GeoClaw storm files are read in by the Fortran code and are not meant
+to be human readable.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Input<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>path</em> (string) Path to the file to be read.</p></li>
+<li><p><em>verbose</em> (bool) Output more info regarding reading.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.storm_radius">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">storm_radius</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.storm_radius" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.t">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">t</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.t" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.time_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">time_offset</span></span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.time_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.parametric.ParametricMetForcing.write_geoclaw">
+<span class="sig-name descname"><span class="pre">write_geoclaw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.parametric.ParametricMetForcing.write_geoclaw" title="Link to this definition">¶</a></dt>
 <dd><p>Write out a GeoClaw formatted storm file</p>
 <p>GeoClaw storm files are read in by the GeoClaw Fortran code.</p>
 <dl class="field-list simple">
@@ -531,162 +1296,338 @@ field remains a NaN or a function is not provided these lines will
 be assumed redundant and will be ommitted.  Note that the older
 keyword arguments are put in this dictionary.  Currently the one
 default function is for <cite>storm_radius</cite>, which sets the value to
-500 km.</p>
+500 km; a caller-supplied <cite>storm_radius</cite> fill overrides it.</p>
 </dd>
 </dl>
 </li>
 </ul>
 </dd>
 </dl>
+<p>Missing data is marked by <cite>numpy.nan</cite>.  A negative value in one of the
+four intensity/geometry fields is also accepted as missing, for objects
+built against the older <cite>-1</cite> convention, and warns.  Zero is <em>not</em>
+treated as missing.  A fill function’s return value is re-checked, so a
+fill that cannot produce a value leaves the row skipped rather than
+writing a sentinel into the file.  Fills are applied to internal copies;
+the storm object is not modified.</p>
 </dd></dl>
 
+</dd></dl>
+
+</section>
+<section id="module-clawpack.geoclaw.met.gridded">
+<span id="gridded-met-forcing"></span><h2>Gridded met forcing<a class="headerlink" href="#module-clawpack.geoclaw.met.gridded" title="Link to this heading">¶</a></h2>
+<p>Gridded meteorological forcing.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GriddedMetForcing</span></code> describes file-backed wind/pressure fields (OWI/ASCII and
+NetCDF).  It owns the file paths, the numeric <code class="docutils literal notranslate"><span class="pre">file_format</span></code> tag, the NetCDF
+variable/dimension mapping and interpolation metadata, and the forcing controls
+(scaling, storm time scaling, spatial crop, edge ramping, registration shift).</p>
+<p>The descriptor reader (<code class="docutils literal notranslate"><span class="pre">read_data</span></code>) and writer (<code class="docutils literal notranslate"><span class="pre">write_data</span></code>) are moved
+verbatim from the original <code class="docutils literal notranslate"><span class="pre">Storm</span></code> implementation so the emitted descriptor
+bytes are byte-for-byte identical.  <code class="docutils literal notranslate"><span class="pre">write_data</span></code> reuses
+<code class="docutils literal notranslate"><span class="pre">clawpack.geoclaw.netcdf_utils.MetInspector</span></code> / <code class="docutils literal notranslate"><span class="pre">DescriptorWriter</span></code>.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.gridded.</span></span><span class="sig-name descname"><span class="pre">GriddedMetForcing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">meta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">CheckedSettings</span></code></p>
+<p>Forcing read from external gridded wind/pressure field datasets.</p>
+<p>Settings are checked when set, as for <code class="docutils literal notranslate"><span class="pre">topotools.TopoFile</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dtopotools.DTopoFile</span></code> (see <code class="docutils literal notranslate"><span class="pre">coordinate_tools.CheckedSettings</span></code>):
+<code class="docutils literal notranslate"><span class="pre">crop_extent</span></code> must be <code class="docutils literal notranslate"><span class="pre">[x1,</span> <span class="pre">x2,</span> <span class="pre">y1,</span> <span class="pre">y2]</span></code> increasing in both
+coordinates, or <code class="docutils literal notranslate"><span class="pre">None</span></code>; <code class="docutils literal notranslate"><span class="pre">x_shift</span></code>/<code class="docutils literal notranslate"><span class="pre">y_shift</span></code> are floats; and a name
+that is not a setting (<code class="docutils literal notranslate"><span class="pre">crop_exent</span></code>) raises <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.crop_extent">
+<span class="sig-name descname"><span class="pre">crop_extent</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.crop_extent" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.file_format">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_format</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.file_format" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.file_paths">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">file_paths</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.file_paths" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_hurdat">
-<span class="sig-name descname"><span class="pre">write_hurdat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_hurdat" title="Link to this definition">¶</a></dt>
-<dd><p>Write out a HURDAT formatted storm file</p>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.from_owi">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_owi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pressure_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wind_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.from_owi" title="Link to this definition">¶</a></dt>
+<dd><p>Build a descriptor-ready forcing for an existing OWI WIN/PRE pair.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be written.</p></li>
-<li><p><em>verbose</em> (bool) Print out additional information when writing.</p></li>
+<li><p><em>pressure_path</em> (path-like) the <code class="docutils literal notranslate"><span class="pre">.PRE</span></code> file.</p></li>
+<li><p><em>wind_path</em> (path-like) the <code class="docutils literal notranslate"><span class="pre">.WIN</span></code> file.</p></li>
+<li><p><em>time_offset</em> (datetime64, optional) forcing time reference; if
+omitted it is read from the first record of <code class="docutils literal notranslate"><span class="pre">pressure_path</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_fill_action">
+<span class="sig-name descname"><span class="pre">met_fill_action</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_fill_action" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_fill_value">
+<span class="sig-name descname"><span class="pre">met_fill_value</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_fill_value" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_lon_wrap">
+<span class="sig-name descname"><span class="pre">met_lon_wrap</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_lon_wrap" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_time_name">
+<span class="sig-name descname"><span class="pre">met_time_name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_time_name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_time_offset">
+<span class="sig-name descname"><span class="pre">met_time_offset</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_time_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_variable_map">
+<span class="sig-name descname"><span class="pre">met_variable_map</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_variable_map" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_x_name">
+<span class="sig-name descname"><span class="pre">met_x_name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_x_name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_y_increasing">
+<span class="sig-name descname"><span class="pre">met_y_increasing</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_y_increasing" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.met_y_name">
+<span class="sig-name descname"><span class="pre">met_y_name</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.met_y_name" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.meta">
+<span class="sig-name descname"><span class="pre">meta</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.meta" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.ramp_width">
+<span class="sig-name descname"><span class="pre">ramp_width</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.ramp_width" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.read_data">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.read_data" title="Link to this definition">¶</a></dt>
+<dd><p>Read in a data derived storm data information file</p>
+<dl class="field-list simple">
+<dt class="field-odd">Input<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>path</em> (string) Path to the file to be read.</p></li>
+<li><p><em>verbose</em> (bool) Output more info regarding reading.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.scaling">
+<span class="sig-name descname"><span class="pre">scaling</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.scaling" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.storm_time_scale">
+<span class="sig-name descname"><span class="pre">storm_time_scale</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.storm_time_scale" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.time_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">time_offset</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.time_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.to_owi">
+<span class="sig-name descname"><span class="pre">to_owi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pressure_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wind_path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.to_owi" title="Link to this definition">¶</a></dt>
+<dd><p>Write <code class="docutils literal notranslate"><span class="pre">data</span></code> to an OWI WIN/PRE pair and point this forcing at it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Input<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>data</em> (<code class="xref py py-class docutils literal notranslate"><span class="pre">OWIData</span></code>) fields.</p></li>
+<li><p><em>pressure_path</em>, <em>wind_path</em> (path-like) output files ([PRE, WIN]).</p></li>
 </ul>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_imd">
-<span class="sig-name descname"><span class="pre">write_imd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_imd" title="Link to this definition">¶</a></dt>
-<dd><p>Write out an IMD formatted storm file</p>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.write_data">
+<span class="sig-name descname"><span class="pre">write_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">met_inspector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.write_data" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.x_shift">
+<span class="sig-name descname"><span class="pre">x_shift</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.x_shift" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.gridded.GriddedMetForcing.y_shift">
+<span class="sig-name descname"><span class="pre">y_shift</span></span><a class="headerlink" href="#clawpack.geoclaw.met.gridded.GriddedMetForcing.y_shift" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-clawpack.geoclaw.met.tools">
+<span id="workflow-tools"></span><h2>Workflow tools<a class="headerlink" href="#module-clawpack.geoclaw.met.tools" title="Link to this heading">¶</a></h2>
+<p>Workflow tools for meteorological-forcing / storm data.</p>
+<p>This module hosts higher-level workflow helpers that operate on storm files but
+are not part of the core object model.  It provides <code class="docutils literal notranslate"><span class="pre">iter_atcf</span></code> for walking a
+multi-track ATCF file in memory and <code class="docutils literal notranslate"><span class="pre">make_multi_structure</span></code> for the older
+split-to-disk workflow (now a thin wrapper over <code class="docutils literal notranslate"><span class="pre">iter_atcf</span></code>).  <code class="docutils literal notranslate"><span class="pre">storm.py</span></code>
+keeps an import shim so the historical import path continues to work.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.tools.iter_atcf">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.tools.</span></span><span class="sig-name descname"><span class="pre">iter_atcf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.tools.iter_atcf" title="Link to this definition">¶</a></dt>
+<dd><p>Iterate the storms in a multi-storm ATCF file, without writing to disk.</p>
+<p>The in-memory counterpart to <a class="reference internal" href="#clawpack.geoclaw.met.tools.make_multi_structure" title="clawpack.geoclaw.met.tools.make_multi_structure"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_multi_structure()</span></code></a>, and the companion
+of <code class="docutils literal notranslate"><span class="pre">met.track.iter_hurdat</span></code> / <code class="docutils literal notranslate"><span class="pre">iter_ibtracs</span></code> for the other two archive
+formats.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be written.</p></li>
-<li><p><em>verbose</em> (bool) Print out additional information when writing.</p></li>
+<li><p><em>path</em> (path-like) - the (possibly multi-storm) ATCF file to read.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Output<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p>Generator of <code class="docutils literal notranslate"><span class="pre">(storm_id,</span> <span class="pre">Storm)</span></code> pairs, where <em>storm_id</em> is basin plus
+cyclone number (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;AL09&quot;</span></code>), in the order the storms first appear.</p></li>
 </ul>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_jma">
-<span class="sig-name descname"><span class="pre">write_jma</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_jma" title="Link to this definition">¶</a></dt>
-<dd><p>Write out a JMA formatted storm file</p>
-<dl class="field-list simple">
-<dt class="field-odd">Input<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be written.</p></li>
-<li><p><em>verbose</em> (bool) Print out additional information when writing.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.Storm.write_tcvitals">
-<span class="sig-name descname"><span class="pre">write_tcvitals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.Storm.write_tcvitals" title="Link to this definition">¶</a></dt>
-<dd><p>Write out an TCVITALS formatted storm file</p>
-<dl class="field-list simple">
-<dt class="field-odd">Input<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><em>path</em> (string) Path to the file to be written.</p></li>
-<li><p><em>verbose</em> (bool) Print out additional information when writing.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
+<p><code class="docutils literal notranslate"><span class="pre">read_atcf</span></code> takes a path rather than an open handle, so each storm’s
+records are staged through a temporary file that is removed immediately
+afterwards; nothing is left in the working directory.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.available_formats">
-<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.surge.storm.</span></span><span class="sig-name descname"><span class="pre">available_formats</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.available_formats" title="Link to this definition">¶</a></dt>
-<dd><p>Construct a string suitable for listing available storm file formats.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.available_models">
-<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.surge.storm.</span></span><span class="sig-name descname"><span class="pre">available_models</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.available_models" title="Link to this definition">¶</a></dt>
-<dd><p>Construct a string suitable for listing available storm models.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.fill_rad_w_other_source">
-<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.surge.storm.</span></span><span class="sig-name descname"><span class="pre">fill_rad_w_other_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_targ</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storm_fill</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interp_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.fill_rad_w_other_source" title="Link to this definition">¶</a></dt>
-<dd><p>Fill in storm radius variable (<em>max_wind_radius</em> or <em>storm_radius</em>) with values from another source. i.e.
-if you have missing radii in IBTrACS, you can fill with ATCF.
-This function will assume <em>storm_fill</em> has more non-missing
-values than <em>storm_targ</em> for this particular radius variable.
-Thus, it first attempts to interpolate the variable in <em>storm_fill</em>
-to the desired timestep. If that is missing, it tries to interpolate
-the non-missing values of the variable in <em>storm_targ</em>. If that
-also fails, it simply returns -1. The proper usage of this
-function is to wrap it such that you can pass a function
-with (<em>t</em>, <em>storm</em>) arguments to <em>max_wind_radius_fill</em> or
-<em>storm_radius_fill</em> when calling <em>write_geoclaw</em>.</p>
+<dt class="sig sig-object py" id="clawpack.geoclaw.met.tools.make_multi_structure">
+<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.met.tools.</span></span><span class="sig-name descname"><span class="pre">make_multi_structure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Clipped_ATCFs'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.met.tools.make_multi_structure" title="Link to this definition">¶</a></dt>
+<dd><p>Split a multi-storm ATCF file into individual <code class="xref py py-class docutils literal notranslate"><span class="pre">Storm</span></code> objects.</p>
+<p>Some ATCF files bundle several storms in one file, distinguished by their
+basin and cyclone number (the first two comma-separated fields of each
+b-deck record, e.g. <code class="docutils literal notranslate"><span class="pre">AL</span></code> and <code class="docutils literal notranslate"><span class="pre">09</span></code>).  This groups the records by that
+identity, writes each storm’s records to its own file under <em>output_dir</em>,
+and reads them back as <code class="xref py py-class docutils literal notranslate"><span class="pre">Storm</span></code> objects.</p>
+<p>Use <a class="reference internal" href="#clawpack.geoclaw.met.tools.iter_atcf" title="clawpack.geoclaw.met.tools.iter_atcf"><code class="xref py py-func docutils literal notranslate"><span class="pre">iter_atcf()</span></code></a> instead when the per-storm files are not wanted; this
+function exists for the workflow where they are.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
-<dd class="field-odd"><p></p></dd>
+<dd class="field-odd"><ul class="simple">
+<li><p><em>path</em> (path-like) - the multi-storm ATCF file to split.</p></li>
+<li><p><em>output_dir</em> (path-like) - directory the per-storm ATCF files are
+written into (created if it does not exist).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Output<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p>(OrderedDict) mapping each storm id (basin + cyclone number, e.g.
+<code class="docutils literal notranslate"><span class="pre">&quot;AL09&quot;</span></code>) to a <code class="xref py py-class docutils literal notranslate"><span class="pre">Storm</span></code> read from that storm’s records, in the
+order the storms first appear in the file.</p></li>
+</ul>
+</dd>
 </dl>
+</dd></dl>
+
+</section>
+<section id="met-forcing-data-object">
+<h2>Met forcing data object<a class="headerlink" href="#met-forcing-data-object" title="Link to this heading">¶</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">surge.data</span></code> file written by <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> is described by
+<a class="reference internal" href="#clawpack.geoclaw.data.SurgeData" title="clawpack.geoclaw.data.SurgeData"><code class="xref py py-class docutils literal notranslate"><span class="pre">SurgeData</span></code></a> (also available under the alias
+<code class="docutils literal notranslate"><span class="pre">MetData</span></code>); it is set in <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> as <code class="docutils literal notranslate"><span class="pre">rundata.met_data</span></code> (the former
+<code class="docutils literal notranslate"><span class="pre">rundata.surge_data</span></code> remains an accepted alias).  See <a class="reference internal" href="setrun_geoclaw.html#setrun-surge"><span class="std std-ref">Storm Specification Data</span></a> for
+the per-attribute reference.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.data.SurgeData">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.data.</span></span><span class="sig-name descname"><span class="pre">SurgeData</span></span><a class="headerlink" href="#clawpack.geoclaw.data.SurgeData" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">ClawData</span></code></p>
+<p>Meteorological (storm) forcing parameters written to <code class="docutils literal notranslate"><span class="pre">surge.data</span></code>.</p>
+<p>Set as <code class="docutils literal notranslate"><span class="pre">rundata.surge_data</span></code> in a <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> and written to
+<code class="docutils literal notranslate"><span class="pre">surge.data</span></code>, which the Fortran <code class="docutils literal notranslate"><span class="pre">met_forcing_module</span></code> reads to activate
+and configure wind/pressure forcing.  See <a class="reference internal" href="setrun_geoclaw.html#setrun-surge"><span class="std std-ref">Storm Specification Data</span></a> for the
+per-attribute reference.</p>
+<dl class="field-list">
+<dt class="field-odd">Forcing selection<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The forcing family and subtype are the preferred, explicit way to select a
+model:</p>
 <ul class="simple">
-<li><dl class="simple">
-<dt><em>t</em> (np.datetime64) the time corresponding to</dt><dd><p>a missing value of <em>max_wind_radius</em> or <em>storm_radius</em></p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt><em>storm_targ</em> (<code class="xref py py-class docutils literal notranslate"><span class="pre">clawpack.geoclaw.storm.Storm</span></code>) storm</dt><dd><p>that has missing values you want to fill</p>
-</dd>
-</dl>
-</li>
-<li><dl class="simple">
-<dt><em>storm_fill</em> (<code class="xref py py-class docutils literal notranslate"><span class="pre">clawpack.geoclaw.storm.Storm</span></code>) storm</dt><dd><p>that has non-missing values you want to use to fill <em>storm_targ</em></p>
-</dd>
-</dl>
-</li>
-<li><p><em>var</em> (str) Either ‘max_wind_radius’ or ‘storm_radius’</p></li>
-<li><dl class="simple">
-<dt><em>interp_kwargs</em> (dict) Additional keywords passed to scipy’s</dt><dd><p>interpolator.</p>
-</dd>
-</dl>
-</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storm_family</span></code> – <code class="docutils literal notranslate"><span class="pre">&quot;parametric&quot;</span></code> (an analytic model with a storm
+center/track), <code class="docutils literal notranslate"><span class="pre">&quot;gridded&quot;</span></code> (file-backed wind/pressure fields, e.g.
+OWI/ASCII or NetCDF), or <code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code> (forcing off).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storm_subtype</span></code> – for a parametric family, a model name such as
+<code class="docutils literal notranslate"><span class="pre">&quot;holland80&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;holland2010&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;cle&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;slosh&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;rankine&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;modified_rankine&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;demaria&quot;</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">&quot;willoughby&quot;</span></code>; for a gridded family, <code class="docutils literal notranslate"><span class="pre">&quot;gridded&quot;</span></code>.</p></li>
 </ul>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p></p></dd>
-</dl>
-<ul class="simple">
-<li><dl class="simple">
-<dt>(float) value to use to fill this time point in <em>storm_targ</em>. -1</dt><dd><p>if still missing after using <em>storm_fill</em> to fill.</p>
+<p>The legacy <code class="docutils literal notranslate"><span class="pre">storm_specification_type</span></code> (a model-name string or the signed
+integer code, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;holland80&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;data&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">-1</span></code>) remains
+fully supported: when <code class="docutils literal notranslate"><span class="pre">storm_family</span></code>/<code class="docutils literal notranslate"><span class="pre">storm_subtype</span></code> are unset it is
+resolved through <code class="xref py py-data docutils literal notranslate"><span class="pre">forcing_subtype_registry</span></code>.  All three map to the
+same forcing on the <code class="docutils literal notranslate"><span class="pre">surge.data</span></code> wire.</p>
+</dd>
+<dt class="field-even">Key attributes<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">wind_forcing</span></code> / <code class="docutils literal notranslate"><span class="pre">pressure_forcing</span></code> (bool) – enable the wind and
+pressure source terms.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drag_law</span></code> (int) – wind-drag law (0 none, 1 Garratt, 2 Powell).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wind_index</span></code> / <code class="docutils literal notranslate"><span class="pre">pressure_index</span></code> (int) – 0-based <code class="docutils literal notranslate"><span class="pre">aux</span></code> component
+indices for the forcing fields (Fortran indexing is +1).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storm_time_scale</span></code> (float) – multiplicative scale on the storm time
+axis (&gt;1 slower, &lt;1 faster).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">t_ramp_on</span></code> / <code class="docutils literal notranslate"><span class="pre">t_ramp_off</span></code> (float) – seconds over which the forcing
+ramps on after <code class="docutils literal notranslate"><span class="pre">t0</span></code> and off before <code class="docutils literal notranslate"><span class="pre">tfinal</span></code> (0 disables).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotation_override</span></code> (int/str) – override the hemisphere-based storm
+rotation sense.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wind_refine</span></code> / <code class="docutils literal notranslate"><span class="pre">R_refine</span></code> (list/bool) – AMR refinement thresholds
+on wind speed and (parametric only) distance to the storm center.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">storm_file</span></code> (str) – path to the storm track file or gridded
+descriptor.</p></li>
+</ul>
 </dd>
 </dl>
-</li>
-</ul>
-<dl class="field-list simple">
-<dt class="field-odd">Examples<span class="colon">:</span></dt>
-<dd class="field-odd"><p></p></dd>
-</dl>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">storm_ibtracs</span> <span class="o">=</span> <span class="n">Storm</span><span class="p">(</span><span class="n">file_format</span><span class="o">=</span><span class="s1">'IBTrACS'</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'path_to_ibtracs.nc'</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">sid</span><span class="o">=</span><span class="s1">'2018300N26315'</span><span class="p">)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="n">storm_atcf</span> <span class="o">=</span> <span class="n">Storm</span><span class="p">(</span><span class="n">file_format</span><span class="o">=</span><span class="s1">'ATCF'</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'path_to_atcf.dat'</span><span class="p">)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">fill_mwr</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">storm</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="k">return</span> <span class="n">fill_rad_w_other_source</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">storm</span><span class="p">,</span> <span class="n">storm_atcf</span><span class="p">,</span> <span class="s1">'max_wind_radius'</span><span class="p">)</span>
-
-<span class="gp">&gt;&gt;&gt; </span><span class="n">storm_ibtracs</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">file_format</span> <span class="o">=</span> <span class="s1">'geoclaw'</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">path</span> <span class="o">=</span> <span class="s1">'out_path.storm'</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">max_wind_radius_fill</span> <span class="o">=</span> <span class="n">fill_mwr</span><span class="p">)</span>
-</pre></div>
-</div>
+<p>See <a class="reference internal" href="#storm-module"><span class="std std-ref">Meteorological Forcing Python API</span></a> for the Python storm/track object model and
+<a class="reference internal" href="surgedata.html#surgedata"><span class="std std-ref">Sources for Storm Surge Data</span></a> for storm data sources.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.data.SurgeData.read">
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PosixPath('surge.data')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.data.SurgeData.read" title="Link to this definition">¶</a></dt>
+<dd><p>Read surge data file</p>
 </dd></dl>
 
-<dl class="py function">
-<dt class="sig sig-object py" id="clawpack.geoclaw.surge.storm.make_multi_structure">
-<span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.surge.storm.</span></span><span class="sig-name descname"><span class="pre">make_multi_structure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.surge.storm.make_multi_structure" title="Link to this definition">¶</a></dt>
-<dd><p>Create a dictionary of Storm objects for ATCF files with multiple storm tracks in them</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.data.SurgeData.storm_spec_dict_mapping">
+<span class="sig-name descname"><span class="pre">storm_spec_dict_mapping</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'cle':</span> <span class="pre">3,</span> <span class="pre">'data':</span> <span class="pre">-1,</span> <span class="pre">'demaria':</span> <span class="pre">7,</span> <span class="pre">'gridded':</span> <span class="pre">-1,</span> <span class="pre">'holland08':</span> <span class="pre">8,</span> <span class="pre">'holland10':</span> <span class="pre">2,</span> <span class="pre">'holland2008':</span> <span class="pre">8,</span> <span class="pre">'holland2010':</span> <span class="pre">2,</span> <span class="pre">'holland80':</span> <span class="pre">1,</span> <span class="pre">'modified-rankine':</span> <span class="pre">6,</span> <span class="pre">'modified_rankine':</span> <span class="pre">6,</span> <span class="pre">'none':</span> <span class="pre">0,</span> <span class="pre">'rankine':</span> <span class="pre">5,</span> <span class="pre">'slosh':</span> <span class="pre">4,</span> <span class="pre">'willoughby':</span> <span class="pre">9,</span> <span class="pre">None:</span> <span class="pre">0}</span></em><a class="headerlink" href="#clawpack.geoclaw.data.SurgeData.storm_spec_dict_mapping" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="clawpack.geoclaw.data.SurgeData.storm_spec_not_implemented">
+<span class="sig-name descname"><span class="pre">storm_spec_not_implemented</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{}</span></em><a class="headerlink" href="#clawpack.geoclaw.data.SurgeData.storm_spec_not_implemented" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.data.SurgeData.write">
+<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'surge.data'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'setrun.py'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.data.SurgeData.write" title="Link to this definition">¶</a></dt>
+<dd><p>Write out the data file to the path given</p>
 </dd></dl>
 
+</dd></dl>
+
+</section>
 </section>
 
 
@@ -699,39 +1640,18 @@ with (<em>t</em>, <em>storm</em>) arguments to <em>max_wind_radius_fill</em> or
 <p><a href="http://clawpack.org/">
     <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
 </a>
-<h2>Version 5.14.x</h2>
+<h2>Version 5.15.x</h2>
 </p>
   <div>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
-<li><a class="reference internal" href="#">Storm Specification Class and Tools</a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.NoDataError"><code class="docutils literal notranslate"><span class="pre">NoDataError</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm"><code class="docutils literal notranslate"><span class="pre">Storm</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.category"><code class="docutils literal notranslate"><span class="pre">Storm.category()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.plot"><code class="docutils literal notranslate"><span class="pre">Storm.plot()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read"><code class="docutils literal notranslate"><span class="pre">Storm.read()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_atcf"><code class="docutils literal notranslate"><span class="pre">Storm.read_atcf()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_data"><code class="docutils literal notranslate"><span class="pre">Storm.read_data()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_geoclaw"><code class="docutils literal notranslate"><span class="pre">Storm.read_geoclaw()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_hurdat"><code class="docutils literal notranslate"><span class="pre">Storm.read_hurdat()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_ibtracs"><code class="docutils literal notranslate"><span class="pre">Storm.read_ibtracs()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_imd"><code class="docutils literal notranslate"><span class="pre">Storm.read_imd()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_jma"><code class="docutils literal notranslate"><span class="pre">Storm.read_jma()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.read_tcvitals"><code class="docutils literal notranslate"><span class="pre">Storm.read_tcvitals()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write"><code class="docutils literal notranslate"><span class="pre">Storm.write()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_atcf"><code class="docutils literal notranslate"><span class="pre">Storm.write_atcf()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_data"><code class="docutils literal notranslate"><span class="pre">Storm.write_data()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_geoclaw"><code class="docutils literal notranslate"><span class="pre">Storm.write_geoclaw()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_hurdat"><code class="docutils literal notranslate"><span class="pre">Storm.write_hurdat()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_imd"><code class="docutils literal notranslate"><span class="pre">Storm.write_imd()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_jma"><code class="docutils literal notranslate"><span class="pre">Storm.write_jma()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.Storm.write_tcvitals"><code class="docutils literal notranslate"><span class="pre">Storm.write_tcvitals()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.available_formats"><code class="docutils literal notranslate"><span class="pre">available_formats()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.available_models"><code class="docutils literal notranslate"><span class="pre">available_models()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.fill_rad_w_other_source"><code class="docutils literal notranslate"><span class="pre">fill_rad_w_other_source()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.surge.storm.make_multi_structure"><code class="docutils literal notranslate"><span class="pre">make_multi_structure()</span></code></a></li>
+<li><a class="reference internal" href="#">Meteorological Forcing Python API</a><ul>
+<li><a class="reference internal" href="#module-clawpack.geoclaw.met.storm">Storm (compatibility wrapper)</a></li>
+<li><a class="reference internal" href="#module-clawpack.geoclaw.met.track">Track and StormTrack</a></li>
+<li><a class="reference internal" href="#module-clawpack.geoclaw.met.parametric">Parametric met forcing</a></li>
+<li><a class="reference internal" href="#module-clawpack.geoclaw.met.gridded">Gridded met forcing</a></li>
+<li><a class="reference internal" href="#module-clawpack.geoclaw.met.tools">Workflow tools</a></li>
+<li><a class="reference internal" href="#met-forcing-data-object">Met forcing data object</a></li>
 </ul>
 </li>
 </ul>
@@ -739,6 +1659,10 @@ with (<em>t</em>, <em>storm</em>) arguments to <em>max_wind_radius_fill</em> or
   </div><h3>Related Topics</h3>
 <ul>
   <li><a href="contents.html">Documentation overview</a><ul>
+  <li><a href="geoclaw.html">GeoClaw Description and Contents</a><ul>
+      <li>Previous: <a href="surgedata.html" title="previous chapter">Sources for Storm Surge Data</a></li>
+      <li>Next: <a href="netcdf_utils_module.html" title="next chapter">netcdf_utils module for NetCDF input</a></li>
+  </ul></li>
   </ul></li>
 </ul>
 <div class="widget navlinks">
@@ -774,7 +1698,7 @@ with (<em>t</em>, <em>storm</em>) arguments to <em>max_wind_radius_fill</em> or
 <h4>Latest Version</h4>
 <ul>
   <li><a href="./dev/storm_module.html">dev</a></li>
-  <li><a href="storm_module.html">v5.14.x</a></li>
+  <li><a href="storm_module.html">v5.15.x</a></li>
 </ul>
 <h4>Older Versions</h4>
 <ul>
@@ -782,6 +1706,7 @@ with (<em>t</em>, <em>storm</em>) arguments to <em>max_wind_radius_fill</em> or
   <li><a href="./v5.11.x/storm_module.html">v5.11.x</a></li>
   <li><a href="./v5.12.x/storm_module.html">v5.12.x</a></li>
   <li><a href="./v5.13.x/storm_module.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/storm_module.html">v5.14.x</a></li>
   <li><a href="./v5.7.x/storm_module.html">v5.7.x</a></li>
   <li><a href="./v5.8.x/storm_module.html">v5.8.x</a></li>
   <li><a href="./v5.9.x/storm_module.html">v5.9.x</a></li>

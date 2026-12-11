@@ -5,13 +5,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Boussinesq solvers in Two Space Dimensions &#8212; Clawpack 5.14.x documentation</title>
+    <title>Boussinesq solvers in Two Space Dimensions &#8212; Clawpack 5.15.x documentation</title>
     <link rel="stylesheet" href="_static/base.css" type="text/css" />
     <link rel="stylesheet" href="_static/layout.css" type="text/css" />
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <script src="_static/documentation_options.js?v=f5e26b61"></script>
+    <script src="_static/documentation_options.js?v=84372138"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="icon" href="_static/clawicon.ico"/>
@@ -70,7 +70,7 @@
         <li class="right" >
           <a href="bouss1d.html" title="Boussinesq solvers in One Space Dimension"
              accesskey="P">previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.14.x documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="geoclaw.html" accesskey="U">GeoClaw Description and Contents</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Boussinesq solvers in Two Space Dimensions</a></li> 
       </ul>
@@ -83,14 +83,32 @@
             
   <section id="boussinesq-solvers-in-two-space-dimensions">
 <span id="bouss2d"></span><h1>Boussinesq solvers in Two Space Dimensions<a class="headerlink" href="#boussinesq-solvers-in-two-space-dimensions" title="Link to this heading">¶</a></h1>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>The PETSc version required and the set of environment variables
-that must be set to use the 2D Boussinesq solvers changed in Version 5.12.0.
-PETSc Version 3.20 (or later) should now be used.
-This documentation has been updated, and see also
-<cite>$CLAW/geoclaw/examples/bouss/README.txt</cite> for additional setup information.</p>
+<section id="new-version-in-5-15-0-not-requiring-petsc">
+<h2>New version in 5.15.0, not requiring PETSc<a class="headerlink" href="#new-version-in-5-15-0-not-requiring-petsc" title="Link to this heading">¶</a></h2>
+<p>The 2D Boussinesq solvers introduced in GeoClaw in Version 5.10.0
+required the PETSc package for solving large linear systems of
+equations in each time step to compute correction terms to the
+shallow water equations.  PETSc is a powerful package but can also
+be difficult to install, and requires the use of MPI in addition
+to the OpenMP parallelization used elsewhere in Clawpack.</p>
+<p>In Version 5.15.0, a stand-alone linear solver is included as the default
+option that can be used instead of PETSc. Tests show that this
+preconditioned GMRES method performs comparably to PETSc on several
+test problems.</p>
+<p>As a result, the new solver is now the default in the example
+<cite>$CLAW/geoclaw/examples/bouss/radial_flat</cite> included with GeoClaw,
+which is specified in <cite>setrun.py</cite> via:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_solver</span> <span class="o">=</span> <span class="mi">1</span>       <span class="c1"># 1=GMRES</span>
+</pre></div>
 </div>
+<p>The PETSc solver is still available and can be used as before by setting:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_solver</span> <span class="o">=</span> <span class="mi">3</span>       <span class="c1"># 3=PETSc</span>
+</pre></div>
+</div>
+<p>See below for further instructions specific to the PETSc version.</p>
+</section>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>As of Version 5.10.0, GeoClaw includes the option to solve a
 dispersive Boussinesq-type equation known as Serre-Green-Naghdi (SGN)
 instead of the usual shallow water equations (SWE).
@@ -133,12 +151,9 @@ is expanded to include these correction terms as well, and so the number of
 equations and variables is 5 instead of 3.  This change must be made in
 <cite>setrun.py</cite>, along with other changes discussed below, in order to use
 the Boussinesq solvers.</p>
-<p>Currently the only linear system solver supported for solving the large
-sparse elliptic systems is <a class="reference external" href="https://petsc.org/release/">PETSc</a>,
-which can use MPI to solve these these systems. Using the Boussinesq solvers
-requires these prerequesites, as discussed further in <a class="reference internal" href="#bouss2d-prereqs"><span class="std std-ref">Prerequisites for the 2d Boussinesq code</span></a>.</p>
 <p>See <a class="reference internal" href="biblio.html#bergerleveque2023" id="id2"><span>[BergerLeVeque2023]</span></a> for more discussion of the equations solved and the
 AMR algorithms developed for these equations.</p>
+</section>
 <section id="boussinesq-type-dispersive-equations">
 <span id="bouss2d-eqns"></span><h2>Boussinesq-type dispersive equations<a class="headerlink" href="#boussinesq-type-dispersive-equations" title="Link to this heading">¶</a></h2>
 <p>The equations we solve are not the original depth-averaged dispersive
@@ -189,9 +204,9 @@ and perhaps further investigating the stability issues.</p>
 </section>
 <section id="using-the-2d-boussinesq-code">
 <span id="bouss2d-usage"></span><h2>Using the 2d Boussinesq code<a class="headerlink" href="#using-the-2d-boussinesq-code" title="Link to this heading">¶</a></h2>
-<p>Provided the <a class="reference internal" href="#bouss2d-prereqs"><span class="std std-ref">Prerequisites for the 2d Boussinesq code</span></a> have been installed, switching from the
-SWE to a Boussinesq solver in GeoClaw requires only minor changes to
-<cite>setrun.py</cite> and the <cite>Makefile</cite>.</p>
+<p>Switching from the shallow water equations (SWE)
+to a Boussinesq solver in GeoClaw requires only minor changes to
+<cite>setrun.py</cite> and the <cite>Makefile</cite>.  (Possibly more to use <a class="reference internal" href="#bouss2d-petsc"><span class="std std-ref">Using PETSc solvers</span></a>.)</p>
 <p>See the files in <cite>$CLAW/geoclaw/examples/bouss/radial_flat</cite> for an example.</p>
 <section id="setrun-py">
 <span id="bouss2d-setrun"></span><h3>setrun.py<a class="headerlink" href="#setrun-py" title="Link to this heading">¶</a></h3>
@@ -215,7 +230,7 @@ directly):</p>
 <span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_min_level</span> <span class="o">=</span> <span class="mi">1</span>    <span class="c1"># coarsest level to apply bouss</span>
 <span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_max_level</span> <span class="o">=</span> <span class="mi">10</span>   <span class="c1"># finest level to apply bouss</span>
 <span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_min_depth</span> <span class="o">=</span> <span class="mf">10.</span>  <span class="c1"># depth (meters) to switch to SWE</span>
-<span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_solver</span> <span class="o">=</span> <span class="mi">3</span>       <span class="c1"># 3=PETSc</span>
+<span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_solver</span> <span class="o">=</span> <span class="mi">1</span>       <span class="c1"># 1=GMRES</span>
 <span class="n">rundata</span><span class="o">.</span><span class="n">bouss_data</span><span class="o">.</span><span class="n">bouss_tstart</span> <span class="o">=</span> <span class="mf">0.</span>      <span class="c1"># time to switch from SWE</span>
 </pre></div>
 </div>
@@ -247,8 +262,10 @@ neighbors in a 3-by-3 neighborhood,
 then this cell is omitted from set of unknowns in the elliptic equation
 solve and no dispersive correction terms are calculated for this cell.
 This is discussed further below in <a class="reference internal" href="#bouss2d-switch"><span class="std std-ref">Wave breaking and switching to SWE</span></a>.</p></li>
-<li><p><cite>bouss_solver</cite>: What linear system solver to use. Currently only the value
-3 for <a class="reference external" href="https://petsc.org/release/">PETSc</a> is recognized.</p></li>
+<li><p><cite>bouss_solver</cite>: What linear system solver to use. As of v5.15.0, we
+recommend using 1 for the stand-alone GMRES solver that works with no
+additional dependencies.  To use 3 for <cite>PETSc</cite>, see the section
+<a class="reference internal" href="#bouss2d-petsc"><span class="std std-ref">Using PETSc solvers</span></a> below.</p></li>
 <li><p><cite>bouss_tstart</cite>: The time <cite>t</cite> at which to start applying Boussinesq terms.
 Normally you will want this to be less than or equal to <cite>t0</cite>, the starting
 time of the calculation (which is not always 0). However,
@@ -262,13 +279,40 @@ only change this parameter if you are solving a problem for which <cite>t0 &lt; 
 <span id="bouss2d-makefile"></span><h3>Makefile<a class="headerlink" href="#makefile" title="Link to this heading">¶</a></h3>
 <p>You can copy the <cite>Makefile</cite> from
 <cite>$CLAW/geoclaw/examples/bouss/radial_flat/Makefile</cite> and make any adjustments
-needed.</p>
+needed. (But note that a more complicated Makefile is needed if
+you are <a class="reference internal" href="#bouss2d-petsc"><span class="std std-ref">Using PETSc solvers</span></a>.)</p>
 <p>This <cite>Makefile</cite> reads in the standard Boussinesq solver file
 <cite>$CLAW/geoclaw/src/2d/bouss/Makefile.bouss</cite>, which lists the Fortran modules
 and source code files that are used by default from the library
 <cite>$CLAW/geoclaw/src/2d/bouss</cite>, or from <cite>$CLAW/amrclaw/src/2d</cite> or
 <cite>$CLAW/geoclaw/src/2d/shallow</cite> in the case of files that did not need to
 be modified for the Boussinesq code.</p>
+</section>
+</section>
+<section id="wave-breaking-and-switching-to-swe">
+<span id="bouss2d-switch"></span><h2>Wave breaking and switching to SWE<a class="headerlink" href="#wave-breaking-and-switching-to-swe" title="Link to this heading">¶</a></h2>
+<p>The <cite>bouss_min_depth</cite> parameter is needed because in very shallow water, and for
+modeling onshore inundation, the Boussinesq equations are not suitable.
+So some criterion is needed to drop these correction terms and revert to
+solving SWE near shore.  Many different approaches have been used in the
+literature.  So far we have only implemented the simplest commonly used approach,
+which is to revert to SWE in any grid cell where the initial water depth (at
+the initial time) is less than <cite>bouss_min_depth</cite>.</p>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
+<p>In addition to one example application included in GeoClaw, found in the
+directory <cite>$CLAW/geoclaw/examples/bouss/radial_flat</cite>, several other examples
+of usage can be found in the code repository
+<a class="reference external" href="https://github.com/rjleveque/ImplicitAMR-paper">https://github.com/rjleveque/ImplicitAMR-paper</a>, which was
+developed to accompany the paper <a class="reference internal" href="biblio.html#bergerleveque2023" id="id6"><span>[BergerLeVeque2023]</span></a>.</p>
+<section id="using-petsc-solvers">
+<span id="bouss2d-petsc"></span><h3>Using PETSc solvers<a class="headerlink" href="#using-petsc-solvers" title="Link to this heading">¶</a></h3>
+<p>To use the PETSc solvers, in addition to specifying <cite>bouss_solver = 3</cite>
+in <cite>setrun.py</cite>, it is necessary to modify the <cite>Makefile</cite> substantially
+(in addition to installing PETSc).</p>
+<p>The example <cite>$CLAW/geoclaw/examples/bouss/radial_flat</cite> contains a sample
+<cite>Makefile_petsc</cite> illustrating this.</p>
 <p>The <cite>Makefile</cite> uses several variables that must be set either by hardwiring
 them in the <cite>Makefile</cite> or as environment variables in the shell from
 which <cite>make</cite> is invoked.  The sample bash script
@@ -309,11 +353,7 @@ source code for Boussinesq solvers.</p>
 <p>The variable <cite>CLAW_MPIEXEC</cite> must be the path to the command used to run the
 executable <cite>$EXE</cite> with MPI, and <cite>BOUSS_MPI_PROCS</cite> is the number of MPI
 processes to use.</p>
-</section>
-</section>
-<section id="prerequisites-for-the-2d-boussinesq-code">
-<span id="bouss2d-prereqs"></span><h2>Prerequisites for the 2d Boussinesq code<a class="headerlink" href="#prerequisites-for-the-2d-boussinesq-code" title="Link to this heading">¶</a></h2>
-<p>Currently the only linear solver supported is <cite>PETSc</cite>, so this must be
+<p>To use the <cite>PETSc</cite> solvers, this package must be
 installed, see <a class="reference external" href="https://petsc.org/release/install/">https://petsc.org/release/install/</a> for instructions
 and also note the <a class="reference external" href="https://petsc.org/release/install/install_tutorial/#prerequisites">PETSc prerequisites</a>.
 Note that MPI, LAPACK, and the BLAS are required and will be installed as
@@ -325,24 +365,15 @@ appropriately based on your PETSc installation, either as environment
 variables or directly in the <cite>Makefile</cite>.
 See the PETSc documentation page
 <a class="reference external" href="https://petsc.org/release/install/multibuild/#environmental-variables-petsc-dir-and-petsc-arch">Environmental Variables $PETSC_DIR And $PETSC_ARCH</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The PETSc version required and the set of environment variables
+that must be set to use the 2D Boussinesq solvers changed in Version 5.12.0.
+PETSc Version 3.20 (or later) should now be used.
+This documentation has been updated, and see also
+<cite>$CLAW/geoclaw/examples/bouss/README.txt</cite> for additional setup information.</p>
+</div>
 </section>
-<section id="wave-breaking-and-switching-to-swe">
-<span id="bouss2d-switch"></span><h2>Wave breaking and switching to SWE<a class="headerlink" href="#wave-breaking-and-switching-to-swe" title="Link to this heading">¶</a></h2>
-<p>The <cite>bouss_min_depth</cite> parameter is needed because in very shallow water, and for
-modeling onshore inundation, the Boussinesq equations are not suitable.
-So some criterion is needed to drop these correction terms and revert to
-solving SWE near shore.  Many different approaches have been used in the
-literature.  So far we have only implemented the simplest commonly used approach,
-which is to revert to SWE in any grid cell where the initial water depth (at
-the initial time) is less than <cite>bouss_min_depth</cite>.</p>
-</section>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">¶</a></h2>
-<p>In addition to one example application included in GeoClaw, found in the
-directory <cite>$CLAW/geoclaw/examples/bouss/radial_flat</cite>, several other examples
-of usage can be found in the code repository
-<a class="reference external" href="https://github.com/rjleveque/ImplicitAMR-paper">https://github.com/rjleveque/ImplicitAMR-paper</a>, which was
-developed to accompany the paper <a class="reference internal" href="biblio.html#bergerleveque2023" id="id6"><span>[BergerLeVeque2023]</span></a>.</p>
 </section>
 </section>
 
@@ -356,12 +387,14 @@ developed to accompany the paper <a class="reference internal" href="biblio.html
 <p><a href="http://clawpack.org/">
     <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
 </a>
-<h2>Version 5.14.x</h2>
+<h2>Version 5.15.x</h2>
 </p>
   <div>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">Boussinesq solvers in Two Space Dimensions</a><ul>
+<li><a class="reference internal" href="#new-version-in-5-15-0-not-requiring-petsc">New version in 5.15.0, not requiring PETSc</a></li>
+<li><a class="reference internal" href="#overview">Overview</a></li>
 <li><a class="reference internal" href="#boussinesq-type-dispersive-equations">Boussinesq-type dispersive equations</a></li>
 <li><a class="reference internal" href="#the-sgn-equations">The SGN equations</a></li>
 <li><a class="reference internal" href="#the-madsen-sorensen-ms-equations">The Madsen-Sorensen (MS) equations</a></li>
@@ -370,9 +403,11 @@ developed to accompany the paper <a class="reference internal" href="biblio.html
 <li><a class="reference internal" href="#makefile">Makefile</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#prerequisites-for-the-2d-boussinesq-code">Prerequisites for the 2d Boussinesq code</a></li>
 <li><a class="reference internal" href="#wave-breaking-and-switching-to-swe">Wave breaking and switching to SWE</a></li>
-<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#examples">Examples</a><ul>
+<li><a class="reference internal" href="#using-petsc-solvers">Using PETSc solvers</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -419,7 +454,7 @@ developed to accompany the paper <a class="reference internal" href="biblio.html
 <h4>Latest Version</h4>
 <ul>
   <li><a href="./dev/bouss2d.html">dev</a></li>
-  <li><a href="bouss2d.html">v5.14.x</a></li>
+  <li><a href="bouss2d.html">v5.15.x</a></li>
 </ul>
 <h4>Older Versions</h4>
 <ul>
@@ -427,6 +462,7 @@ developed to accompany the paper <a class="reference internal" href="biblio.html
   <li><a href="./v5.11.x/bouss2d.html">v5.11.x</a></li>
   <li><a href="./v5.12.x/bouss2d.html">v5.12.x</a></li>
   <li><a href="./v5.13.x/bouss2d.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/bouss2d.html">v5.14.x</a></li>
   <li><a href="./v5.7.x/index.html">v5.7.x</a></li>
   <li><a href="./v5.8.x/index.html">v5.8.x</a></li>
   <li><a href="./v5.9.x/bouss2d.html">v5.9.x</a></li>

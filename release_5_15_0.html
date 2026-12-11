@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>v5.15.0 release notes &#8212; Clawpack 5.15.x documentation</title>
+    <link rel="stylesheet" href="_static/base.css" type="text/css" />
+    <link rel="stylesheet" href="_static/layout.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <script src="_static/documentation_options.js?v=84372138"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="icon" href="_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="about.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+<div id="main-wrapper" class="sphinx">
+<div id="header-wrapper">
+  <section id="header">
+    <!-- <h1><a href="http://clawpack.org/">Clawpack</a></h1> -->
+    <h1><a href="http://clawpack.org/">Clawpack-5</a></h1> 
+    <nav>
+      <ul>
+        <li>
+          <a href="contents.html">Docs</a>
+        </li>
+        <li>
+          <a href="installing.html">Install</a>
+        </li>
+        <li>
+          <a class="" href="http://clawpack.org/gallery/index.html">Gallery</a>
+        </li>
+        <li>
+          <a href="about.html">Citation</a>
+        </li>
+        <li>
+          <a class="active" href="http://github.com/clawpack">GitHub</a>
+        </li>
+        <li>
+          <a class="" href="community.html">Community</a>
+        </li>
+        <li>
+          <a class="" href="developers.html">Contribute</a>
+        </li>
+      </ul>
+    </nav>
+  </section>
+<div class="decoration"></div>
+</div>
+
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">v5.15.0 release notes</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="v5-15-0-release-notes">
+<span id="release-5-15-0"></span><h1>v5.15.0 release notes<a class="headerlink" href="#v5-15-0-release-notes" title="Link to this heading">¶</a></h1>
+<p>Clawpack 5.15.0 was released on December 6 2026. See <a class="reference internal" href="installing.html#installing"><span class="std std-ref">Installing Clawpack</span></a>.</p>
+<p>Permanent DOI: <a class="reference external" href="https://doi.org/10.5281/zenodo.TBD">https://doi.org/10.5281/zenodo.TBD</a> (pending)</p>
+<p>Changes relative to Clawpack 5.14.0 (January 26, 2026) are shown below.</p>
+<p>To see more recent changes that are in the the master branch but not yet
+released, see <a class="reference internal" href="changes_to_master.html#changes-to-master"><span class="std std-ref">Changes to master since v5.15.0</span></a>.</p>
+<section id="changes-that-are-not-backward-compatible">
+<h2>Changes that are not backward compatible<a class="headerlink" href="#changes-that-are-not-backward-compatible" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><strong>GeoClaw topo and dtopo.</strong>
+Significant changes to <cite>geoclaw.topotools</cite> and <cite>geoclaw.dtopotools</cite>
+may cause some older Python code to no longer work.  See
+<a class="reference internal" href="topochanges.html#topochanges"><span class="std std-ref">Changes to topo and dtopo handling (planned for v5.15.0)</span></a> for a summary of some of these changes and
+links to other related documentation.  (Most of the changes were
+designed to be backward compatible, whenever possible.)</p>
+<p>In particular:</p>
+<ul class="simple">
+<li><p>New classes <cite>geoclaw.topotools.TopoFile</cite> and <cite>geoclaw.dtopotools.DTopoFile</cite>
+have been introduced to distinguish the files containing data
+from the objects of class <cite>geoclaw.topotools.Topography</cite> or
+<cite>geoclaw.dtopotools.DTopography</cite> that are read in from a file
+or created by other means. Check the documentation for changes
+to functions (and their arguments) and other attributes now
+available for these four classes.</p></li>
+<li><p>The format of <cite>topo.data</cite> and <cite>dtopo.data</cite> files produced from <cite>setrun.py</cite>
+has changed, so you should <cite>make data</cite> before running the new
+code.  (This should automatically happen if you use <cite>make
+.output</cite>, for example.)
+Every line is now <code class="docutils literal notranslate"><span class="pre">value</span> <span class="pre">=:</span> <span class="pre">key</span></code> and Fortran checks each key
+to help avoid problems that might arise from using old <cite>.data</cite> files.
+See <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a>.</p>
+</li>
+<li><p><cite>crop_bounds</cite> is no longer written to <cite>topo.data</cite>; there is now one
+crop frame for every topo type.</p></li>
+<li><p><cite>geoclaw.topotools.read_netcdf</cite> and the internals of <cite>etopotools</cite>
+are deprecated in favor of the new <cite>fetch_remote_topo</cite>.  The old
+functions remain as shims that issue a <cite>DeprecationWarning</cite>.</p></li>
+</ul>
+</li>
+<li><p><strong>GeoClaw meteorological forcing renames.</strong>
+The storm surge code has been generalized to meteorological forcing
+(see <a class="reference internal" href="met_forcing.html#met-forcing"><span class="std std-ref">Meteorological (Storm) Forcing</span></a> and <a class="reference internal" href="met_forcing.html#met-forcing-migration"><span class="std std-ref">What’s new / migrating</span></a>):</p>
+<ul class="simple">
+<li><p>The Fortran modules were renamed: <cite>storm_module</cite> is now
+<cite>met_forcing_module</cite>, <cite>model_storm_module</cite> is now
+<cite>parametric_met_forcing_module</cite>, and <cite>data_storm_module</cite> is now
+<cite>gridded_met_forcing_module</cite> (the source files were renamed to match).
+Any custom <cite>Makefile</cite> or Fortran code that refers to the old names
+must be updated.  The GeoClaw Riemann solvers in <cite>riemann</cite> were
+renamed in lockstep, so the two must be updated together.</p></li>
+<li><p>The Python package <cite>clawpack.geoclaw.surge</cite> is now
+<cite>clawpack.geoclaw.met</cite>.  Importing <cite>surge</cite> still works but issues a
+<cite>DeprecationWarning</cite>.  <cite>MetData</cite> is an alias for <cite>SurgeData</cite>, and
+<cite>rundata.met_data</cite> is an alias for <cite>rundata.surge_data</cite>.  The
+<cite>surge.data</cite> file name is unchanged.</p></li>
+</ul>
+</li>
+<li><p><strong>VisClaw html movies.</strong>
+The old 4.x style html movie has been removed.  Setting
+<cite>plotdata.html_movie = True</cite> in <cite>setplot.py</cite> now uses JSAnimation,
+which was already the default.</p></li>
+<li><p><strong>Riemann solvers stop on unsupported use.</strong>
+<cite>rpt2_dummy.f90</cite> (the transverse solver used by <cite>kpp_2D</cite>,
+<cite>shallow_hlle_2D</cite>, <cite>euler_hlle_2D</cite> and <cite>euler_hlle_with_walls_2D</cite>) and
+<cite>rpn2_psystem.f90</cite> (for an unknown stress relation) used to continue
+with unset output.  They now print an error and stop.</p></li>
+<li><p><strong>Python version and dependencies.</strong>
+Clawpack now requires Python 3.10 or later and declares its runtime
+dependencies.  Optional dependencies can be installed as extras,
+e.g. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">clawpack[netcdf,met]</span></code>.  Available extras include
+<cite>met</cite>, <cite>netcdf</cite>, <cite>hdf5</cite>, <cite>xarray</cite>, <cite>geotiff</cite>, <cite>vtk</cite>, <cite>dtopo</cite>,
+<cite>petclaw</cite>, <cite>interactive</cite> and <cite>test</cite>.</p></li>
+<li><p><strong>Compiler flags.</strong>
+The way default <cite>FFLAGS</cite> and <cite>LFLAGS</cite> are set in <cite>clawutil</cite> was
+reworked so that required flags are always added and values set in
+the environment take precedence.  If you set these flags yourself,
+check that your builds still use the flags you expect.</p></li>
+</ul>
+</section>
+<section id="general-changes">
+<h2>General changes<a class="headerlink" href="#general-changes" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><strong>AI Policy:</strong>
+We are developing a Clawpack policy on the use of AI when writing
+new code or pull requests for Clawpack.  This is loosely based
+on policies adopted by related open source software projects,
+such as NumPy. We recognize that AI is a valuable tool for rapidly
+developing and debugging new capabilities (and the core Clawpack
+developers are increasingly using it ourselves), but we want to
+insure that a human understands and takes responsibility for any
+changes proposed, and can explain it in a way that others can
+understand when reviewing pull requests.</p>
+<p>Anyone who plans to submit pull requests in the future that may
+incorporate some work assisted by AI should read the AI Policy.
+Your AI agents should also read AGENTS.md  These live in the top
+github.com/clawpack/clawpack repository, but apply to all submodules
+such as PyClaw and GeoClaw as well.</p>
+</li>
+<li><p><strong>Testing with pytest.</strong>
+We are still in the process of changing the way unit tests and regressions
+tests are designed using <cite>pytest</cite>. Many tests have disappeared from the
+<cite>tests</cite> directory in each repository, and instead many of the examples in
+the <cite>examples</cite> directory have gained a new Python script named <cite>test_XXX.py</cite>
+that runs a simplified (quick) version of the example as a test.
+This does not affect normal usage of the example.</p>
+<p>If you have <cite>pytest</cite>
+installed, then typing <cite>pytest</cite> at the command line in any directory will
+run all the tests found in that directory and any subdirectories.
+The tests use a new <cite>ClawpackTestRunner</cite> in <cite>clawutil</cite>, which can also
+regenerate the regression data.  New examples should include a
+<cite>test_XXX.py</cite>.  See <a class="reference internal" href="testing.html#testing"><span class="std std-ref">Testing your installation</span></a> for how to run and write tests, and
+<a class="reference internal" href="testing_refactor.html#testing-refactor"><span class="std std-ref">Clawpack Testing Refactor</span></a> for the motivation and status of this change.</p>
+</li>
+<li><p><strong>Continuous integration.</strong>
+Tests run on GitHub Actions for every pull request on Linux (now with
+gcc 15).  The macOS tests moved to a nightly run.  Dependabot keeps the
+GitHub Actions versions up to date in each repository, and the top-level
+<cite>clawpack</cite> repository checks that an install can import everything it
+ships.</p></li>
+<li><p><strong>Versioned documentation.</strong>
+The documentation is now built and published for each released version,
+and each version’s documentation records the Clawpack source it shipped
+with.</p></li>
+<li><p><strong>Code of Conduct.</strong>  The URL for reporting Code of Conduct concerns
+has changed in all repositories.</p></li>
+</ul>
+</section>
+<section id="changes-to-classic">
+<h2>Changes to classic<a class="headerlink" href="#changes-to-classic" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Tests added to examples, using the new pytest test runner.</p></li>
+<li><p><cite>aux</cite> arrays are now passed to <cite>rpn3</cite> using <code class="docutils literal notranslate"><span class="pre">aux2(:,...)</span></code> so that
+compilers that check array arguments more strictly accept the call when
+<cite>num_aux = 0</cite>.</p></li>
+<li><p>Other minor changes.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/classic/compare/v5.14.0...v5.15.0">classic diffs</a></p>
+</section>
+<section id="changes-to-clawutil">
+<h2>Changes to clawutil<a class="headerlink" href="#changes-to-clawutil" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>New <cite>ClawpackTestRunner</cite> to support <cite>pytest</cite> in other repositories,
+including exact file comparisons, gauge id overrides, <cite>make</cite> variables,
+and creating regression data directories.  See <a class="reference internal" href="testing.html#testing"><span class="std std-ref">Testing your installation</span></a>.</p></li>
+<li><p>Reworked handling of default <cite>FFLAGS</cite> and <cite>LFLAGS</cite>; see above.</p></li>
+<li><p>Compiler and linker flags for NetCDF support.</p></li>
+<li><p>Some changes in data modules to support GeoClaw topography changes,
+including passing <cite>num_dim</cite> to <cite>TopographyData</cite> and <cite>DTopoData</cite>.</p></li>
+<li><p><cite>rundata.met_data</cite> added as an alias for <cite>rundata.surge_data</cite>.</p></li>
+<li><p><cite>data_write</cite> writes numpy arrays and other sequences element-wise.</p></li>
+<li><p>The multiprocessing run helpers are now installed, and
+<cite>clawmultip_tools</cite> imports <cite>plotclaw</cite> only when needed.</p></li>
+<li><p>Fixed <cite>get_remote_file</cite>.</p></li>
+<li><p>Other minor changes and bug fixes.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/clawutil/compare/v5.14.0...v5.15.0">clawutil diffs</a></p>
+</section>
+<section id="changes-to-visclaw">
+<h2>Changes to visclaw<a class="headerlink" href="#changes-to-visclaw" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Updates to some Matlab plotting tools by <cite>&#64;donnaaboise</cite>.</p></li>
+<li><p>Removed the old 4.x style html movie; see above.</p></li>
+<li><p>Spatial patch filtering is limited to plots with 2d items.</p></li>
+<li><p>Other minor changes and bug fixes.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/visclaw/compare/v5.14.0...v5.15.0">visclaw diffs</a></p>
+</section>
+<section id="changes-to-riemann">
+<h2>Changes to riemann<a class="headerlink" href="#changes-to-riemann" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Rename storm_module to met_forcing_module in GeoClaw Riemann solvers;
+see above.</p></li>
+<li><p>Bug fixes in Euler HLLE solvers.  Results computed with these solvers will change.
+See <a class="reference external" href="https://github.com/clawpack/riemann/issues/197">https://github.com/clawpack/riemann/issues/197</a> and
+<a class="reference external" href="https://github.com/clawpack/riemann/pull/199">https://github.com/clawpack/riemann/pull/199</a></p></li>
+<li><p>Bug fixes in transverse shallow water solvers <cite>rpt2_shallow_bathymetry_fwave.f90</cite>
+and <cite>rpt2_sw_aug.f90</cite>, and in the tracer fluctuation of
+<cite>rp1_shallow_roe_tracer.f90</cite>.
+Results computed with these solvers will change.  This does not affect any Geoclaw solvers.
+See <a class="reference external" href="https://github.com/clawpack/riemann/pull/208">https://github.com/clawpack/riemann/pull/208</a></p></li>
+<li><p>New tests (<cite>riemann/tests</cite>) call the compiled solvers directly and check
+properties that every correct solver must satisfy (consistency,
+conservation, waves summing to the jump, rotation invariance,
+lake at rest, HLLE wave speeds), and are run by a new GitHub Actions
+workflow.
+See <a class="reference external" href="https://github.com/clawpack/riemann/pull/194">https://github.com/clawpack/riemann/pull/194</a> and
+<a class="reference external" href="https://github.com/clawpack/riemann/pull/198">https://github.com/clawpack/riemann/pull/198</a></p></li>
+<li><p>Solvers now stop when used in a way they do not support; see above.</p></li>
+<li><p><cite>static.py</cite>, the <cite>*_constants.py</cite> modules and the solver headers now
+agree, and <cite>write_constants.py</cite> was fixed.  A constants file was added
+for mapped-grid 3D Euler.</p></li>
+<li><p>Removed the stale <cite>riemann/setup.py</cite>.</p></li>
+<li><p>Other minor changes and bug fixes.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/riemann/compare/v5.14.0...v5.15.0">riemann diffs</a></p>
+</section>
+<section id="changes-to-amrclaw">
+<h2>Changes to amrclaw<a class="headerlink" href="#changes-to-amrclaw" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Fixed an incorrect comparison when the domain is periodic in <cite>x</cite> but
+not in <cite>y</cite>.  Results for such problems may change.</p></li>
+<li><p>Tests added to examples, using the new pytest test runner.</p></li>
+<li><p>Other minor changes and bug fixes.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/amrclaw/compare/v5.14.0...v5.15.0">amrclaw diffs</a></p>
+</section>
+<section id="changes-to-geoclaw">
+<h2>Changes to geoclaw<a class="headerlink" href="#changes-to-geoclaw" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><strong>Boussinesq solver without PETSc.</strong>
+The 2D Boussinesq solvers introduced in GeoClaw in Version 5.10.0
+required the PETSc package for solving large linear systems of
+equations in each time step to compute correction terms to the
+shallow water equations. PETSc is a powerful package but can also
+be difficult to install, and requires the use of MPI in addition
+to the OpenMP parallelization used elsewhere in Clawpack.</p>
+<p>In Version 5.15.0, a stand-alone linear solver is included as the default
+option that can be used instead of PETSc. Tests show that this
+preconditioned GMRES method performs comparably to PETSc on several
+test problems.  See the release notes or the <a class="reference internal" href="bouss2d.html#bouss2d"><span class="std std-ref">Boussinesq solvers in Two Space Dimensions</span></a>
+documentation for more information.</p>
+</li>
+<li><p><strong>Overview of changes related to handling topo and dtopo</strong>
+Numerous changes have been made to how topo and dtopo files and objects are
+handled, providing new flexibility.
+See <a class="reference internal" href="topochanges.html#topochanges"><span class="std std-ref">Changes to topo and dtopo handling (planned for v5.15.0)</span></a> for more information.</p></li>
+<li><p><strong>New classes for topo or dtopo files.</strong>
+New classes <cite>geoclaw.topotools.TopoFile</cite> and <cite>geoclaw.dtopotools.DTopoFile</cite>
+have been introduced to distinguish the files containing data from the
+objects of class <cite>geoclaw.topotools.Topography</cite> or
+<cite>geoclaw.dtopotools.DTopography</cite> that are read in from a file or created
+by other means. Check the documentation for changes to functions (and
+their arguments) and other attributes now available for these four classes.</p></li>
+<li><p><strong>Specifying topo or dtopo operations in setrun.</strong>
+Rather than having to preprocess DEMs to create topofiles that are cropped,
+subsampled, or otherwise modified before passing them to the GeoClaw Fortran
+code, many operations can now be specified in <cite>setrun.py</cite>. In addition to
+still supporting adding lists of the form <cite>[topo_type, topo_path]</cite> to
+<cite>rundata.topo_data</cite> in <cite>setrun.py</cite>, it is now possible to add objects of
+class <cite>geoclaw.topotools.TopoFile</cite> that have attributes <cite>topo_type</cite> and <cite>topo_path</cite> but also several others: <cite>crop_extent</cite>, <cite>coarsen</cite>, <cite>buffer</cite>,
+<cite>align</cite>, <cite>x_shift</cite> (e.g. to shift longitude by 360 from W to E), <cite>z_shift</cite>,
+and <cite>negate_z</cite>.  These control how the data is processed as it is read in
+to Python, and also how it will be processed as it is read into the Fortran
+code when these are specified in <cite>setrun.py</cite>. Objects of class
+<cite>geoclaw.dtopotools.DTopoFile</cite> support a subset of these attributes.
+See the documentation and <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography file settings</span></a>.</p></li>
+<li><p><strong>NetCDF support.</strong>
+NetCDF versions of topo files or dtopo files can now be read directly
+in Fortran (if you have netCDF properly installed), by specifying
+<cite>topo_type==4</cite> or <cite>dtopo_type==4</cite> respectively.  Python objects of class
+<cite>geoclaw.topotools.Topography</cite> or <cite>geoclaw.dtopotools.DTopography</cite> can
+also be written out in this format.</p></li>
+<li><p><strong>CF-aware NetCDF reading.</strong>
+NetCDF topography files (<code class="docutils literal notranslate"><span class="pre">topo_type=4</span></code>) are now read via
+<a class="reference internal" href="netcdf_utils_module.html#clawpack.geoclaw.netcdf_utils.TopoInspector" title="clawpack.geoclaw.netcdf_utils.TopoInspector"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopoInspector</span></code></a>, which auto-detects
+coordinate variable names using
+<a class="reference external" href="https://cfconventions.org/">Climate and Forecast (CF) Conventions</a>
+(<code class="docutils literal notranslate"><span class="pre">standard_name</span></code>, <code class="docutils literal notranslate"><span class="pre">axis</span></code>,
+and common fallback names).  Files with non-standard coordinate names and
+non-standard dimension orders are handled automatically.
+<a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.Topography.read_header" title="clawpack.geoclaw.topotools.Topography.read_header"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read_header()</span></code></a> also uses CF
+detection for type-4 files, enabling a lazy-load pattern where coordinates
+are available without loading the elevation array.
+See <a class="reference internal" href="topotools.html#topotools"><span class="std std-ref">Python tools for working with topo and dtopo</span></a> for an example.  Units are also supported.</p></li>
+<li><p><strong>Python-owned priority ordering.</strong>
+Topography files in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> are now sorted entirely in Python by
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">_compute_priority_order()</span></code>
+before writing.  Files are written coarsest-first (finest last), matching
+the traditional GeoClaw listing order; the last file listed in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code>
+is assigned rank 1 (highest priority) by Fortran, with no Fortran-side
+sorting.  <code class="docutils literal notranslate"><span class="pre">rundata.topo_data.override_order</span> <span class="pre">=</span> <span class="pre">True</span></code> preserves
+user-specified list order; when used, the finest (highest-resolution) file
+should be listed last.  See <a class="reference internal" href="topo_order.html#topo-order"><span class="std std-ref">Topography file ordering</span></a>.</p></li>
+<li><p><strong>New</strong> <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> <strong>format.</strong>
+Each per-file block in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> now contains several lines
+recording all preprocessing attributes.  If a topofile is used more than
+once (e.g. with different <cite>crop_extent</cite> or <cite>coarsen</cite> parameters),
+then the file appears more than once in <cite>topo.data</cite>.
+See <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a> for the complete format specification.</p></li>
+<li><p><strong>dtopo NetCDF (</strong><code class="docutils literal notranslate"><span class="pre">dtopo_type=4</span></code><strong>).</strong>
+<a class="reference internal" href="dtopotools_module.html#clawpack.geoclaw.dtopotools.DTopography" title="clawpack.geoclaw.dtopotools.DTopography"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopography</span></code></a> reads and writes
+CF-compliant NetCDF dtopo files.  The optional <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> attribute
+selects a CF datetime time axis (<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds</span> <span class="pre">since</span> <span class="pre">&lt;ref&gt;&quot;</span></code>) that a
+plain <code class="docutils literal notranslate"><span class="pre">xarray.open_dataset</span></code> decodes to <code class="docutils literal notranslate"><span class="pre">datetime64</span></code>; without it a bare
+<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds&quot;</span></code> (simulation-relative) axis is written.  The reader
+scales the time axis by its CF <code class="docutils literal notranslate"><span class="pre">units</span></code>, fixing an earlier bug where a
+<code class="docutils literal notranslate"><span class="pre">&quot;hours&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;minutes&quot;</span></code> axis was misread as seconds.  See
+<a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> and <a class="reference internal" href="dtopo.html#dtopo-formats"><span class="std std-ref">dtopo file formats</span></a>.</p></li>
+<li><p><strong>NetCDF write dtype control.</strong>
+<code class="docutils literal notranslate"><span class="pre">Topography.write(topo_type=4,</span> <span class="pre">z_dtype=...)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">DTopography.write(dtopo_type=4,</span> <span class="pre">dz_dtype=...)</span></code> override the on-disk
+elevation/deformation dtype (default <code class="docutils literal notranslate"><span class="pre">&quot;float32&quot;</span></code>; pass <code class="docutils literal notranslate"><span class="pre">&quot;float64&quot;</span></code> for
+full double precision).</p></li>
+<li><p><strong>Robust NetCDF file opening.</strong>
+A NetCDF backend engine is now selected explicitly, so a valid file opens
+even when its name uses a non-standard extension (e.g. <code class="docutils literal notranslate"><span class="pre">.dtt3</span></code>) that
+xarray’s extension-based engine guessing would not recognize.</p></li>
+<li><p><strong>Fetching remote topography.</strong>
+The new <cite>topotools.fetch_remote_topo</cite> handles downloading topography
+files and replaces the internals of <cite>read_netcdf</cite> and <cite>etopotools</cite>.
+NetCDF topography (<code class="docutils literal notranslate"><span class="pre">topo_type=4</span></code>) is now read lazily, loading only
+the part of the file that is needed.
+<cite>DTopography.read_header()</cite> was added.</p></li>
+<li><p><strong>GeoTIFF topography.</strong>
+The <code class="docutils literal notranslate"><span class="pre">topo_type=5</span></code> (GeoTIFF) reader, which had not worked with GDAL
+releases since 3.2, was fixed.  It now supports both the <cite>rasterio</cite> and
+<cite>osgeo</cite> backends and uses pixel-center coordinates.
+Results computed with GeoTIFF topography may change.</p></li>
+<li><p><strong>Units.</strong>
+A units policy now applies to topo and dtopo input, including ASCII
+files, with one mechanism to override the units.</p></li>
+<li><p><strong>Meteorological forcing.</strong>
+Storm surge forcing has been reorganized as meteorological forcing
+with a new Python object model, in which the forcing is selected by a
+family (parametric or gridded) and a subtype.  See <a class="reference internal" href="met_forcing.html#met-forcing"><span class="std std-ref">Meteorological (Storm) Forcing</span></a>.
+Other additions:</p>
+<ul class="simple">
+<li><p>Better support for OWI format files.</p></li>
+<li><p>Parsing of multi-storm HURDAT2 files and bulk iteration over IBTrACS
+and ATCF storms.</p></li>
+<li><p>Reconstruction of storm data that is missing from the HURDAT2 and
+IBTrACS databases.</p></li>
+<li><p>Missing data is now marked consistently with NaN.</p></li>
+</ul>
+<p>Bug fixes that may change results:</p>
+<ul class="simple">
+<li><p>The Willoughby wind model.</p></li>
+<li><p>An off-by-one error in the grid coordinates of OWI/ASCII gridded
+forcing.</p></li>
+<li><p>The storm refinement thresholds are read from <cite>surge.data</cite> again.</p></li>
+</ul>
+</li>
+<li><p><strong>Gauges.</strong>  <cite>fetch_noaa_tide_data</cite> falls back to hourly data for
+stations (often before 1996) that have no 6-minute data, and has better
+error handling.</p></li>
+<li><p><strong>1D GeoClaw.</strong>  <cite>topo.data</cite> and <cite>dtopo.data</cite> are written in a form the
+1D code can read, and some character length issues in the 1D
+<cite>topo_module.f90</cite> were fixed.</p></li>
+<li><p><strong>Other bug fixes.</strong></p>
+<ul class="simple">
+<li><p><cite>dt</cite> was passed uninitialized to <cite>b4step2</cite>.</p></li>
+<li><p><cite>topo0save</cite> interacted incorrectly with topo ordering when dtopo was
+used.</p></li>
+<li><p>OpenMP builds of the multilayer code did not link correctly.</p></li>
+<li><p>dtopo file names may now be up to 512 characters long.</p></li>
+<li><p><cite>fgmax_tools</cite> failed for 1d point styles, and <cite>topotools.plot</cite>
+called <cite>pcolorcells</cite> incorrectly.</p></li>
+</ul>
+</li>
+<li><p><strong>Development documents.</strong>  The new <cite>dev/</cite> directory in the GeoClaw
+repository holds design documents and roadmaps, such as the one for
+topo and dtopo input.</p></li>
+<li><p><strong>Many other minor changes and bug fixes.</strong></p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/geoclaw/compare/v5.14.0...v5.15.0">geoclaw diffs</a></p>
+</section>
+<section id="changes-to-pyclaw">
+<h2>Changes to PyClaw<a class="headerlink" href="#changes-to-pyclaw" title="Link to this heading">¶</a></h2>
+<ul>
+<li><p><strong>Polynomial reconstruction in SharpClaw.</strong>
+<cite>solver.lim_type</cite> accepts three new values that select linear
+(unlimited) polynomial reconstruction, with the even stencil parameter
+<cite>solver.poly_order</cite> equal to 4 (the default), 6, 8, or 10:</p>
+<ul class="simple">
+<li><p><cite>‘poly’</cite> (4): uses the <cite>poly_order</cite> cells centered on each cell
+interface, so both sides of the interface get the same value and the
+spatial discretization adds no numerical dissipation.  Formal order
+<cite>poly_order</cite>.</p></li>
+<li><p><cite>‘poly_dissipative’</cite> (5): the same stencil width, shifted one cell
+upwind.  Formal order <cite>poly_order</cite>.</p></li>
+<li><p><cite>‘poly_cell_centered’</cite> (6): uses the <cite>poly_order + 1</cite> cells centered
+on each cell.  Formal order <cite>poly_order + 1</cite>; this is WENO of that
+order with its linear weights.</p></li>
+</ul>
+<p>These reconstructions are intended for smooth solutions (the motivating
+application is electromagnetic waves); they will lead to spurious oscillations
+for solutions with discontinuities.
+They are available with Fortran kernels only and are applied to each
+component of <cite>q</cite> separately.  The number of ghost cells is set
+automatically.  <cite>lim_type</cite> can be set by name or by integer, and
+existing WENO settings are unaffected.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/492">https://github.com/clawpack/pyclaw/pull/492</a></p>
+</li>
+<li><p><strong>SharpClaw setup errors are now Python exceptions.</strong>
+An unsupported <cite>lim_type</cite>, <cite>weno_order</cite>, or <cite>poly_order</cite>, or a
+<cite>lim_type</cite> that the chosen kernel language does not implement, now
+raises <cite>ValueError</cite> or <cite>NotImplementedError</cite> when the solver is set up.
+Previously these cases reached a Fortran <cite>stop</cite>, which ended the Python
+process with exit status 0 and no exception.</p></li>
+<li><p><strong>SharpClaw TVD limiters without characteristic decomposition.</strong>
+When <cite>solver.char_decomp == 0</cite>, <cite>solver.limiters</cite> must now have length
+1 or <cite>num_eqn</cite> (previously 1 or <cite>num_waves</cite>), since the limiter is
+applied to each component of <cite>q</cite>.  This affects only problems for which
+<cite>num_eqn</cite> and <cite>num_waves</cite> differ.</p></li>
+<li><p><strong>Mapped grids require a capacity function.</strong>
+If <cite>grid.mapc2p</cite> is set to something other than the identity map,
+<cite>State.is_valid</cite> (called at the start of <cite>Controller.run</cite>) now raises
+<cite>ValueError</cite> unless the state has an <cite>aux</cite> array and <cite>state.index_capa</cite>
+is a valid index into it.  Code that used a mapped grid without a
+capacity function will now stop with this error.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/752">https://github.com/clawpack/pyclaw/pull/752</a></p></li>
+<li><p><strong>Bug fixes.</strong></p>
+<ul class="simple">
+<li><p>ForestClaw I/O no longer changes PyClaw ASCII I/O.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/780">https://github.com/clawpack/pyclaw/pull/780</a></p></li>
+<li><p><cite>flux2.f90</cite> and <cite>flux3.f90</cite> in SharpClaw now set <cite>dq</cite> to zero before
+accumulating into it.  Results from <cite>SharpClawSolver</cite> are unchanged,
+since they relied on the f2py wrapper providing a zeroed array.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/777">https://github.com/clawpack/pyclaw/pull/777</a></p></li>
+<li><p><cite>petclaw.Domain</cite> can now be created from lower and upper bounds and
+numbers of cells, e.g. <cite>Domain([0.,0.],[1.,1.],[100,100])</cite>, as
+<cite>pyclaw.Domain</cite> can.</p></li>
+<li><p>If the PetClaw HDF5 module cannot be imported, <cite>petclaw.Solution</cite>
+now raises the underlying import error rather than an
+<cite>AttributeError</cite>.</p></li>
+<li><p>Better command line interface for gauge comparisons.</p></li>
+<li><p>Other minor bug fixes.</p></li>
+</ul>
+</li>
+<li><p><strong>Changes to examples.</strong></p>
+<ul class="simple">
+<li><p><cite>examples/stegoton_1d</cite>: the moving-wall boundary condition did not
+fill the outermost ghost cell at the lower boundary.  This is fixed,
+and results with this boundary condition change.
+See <a class="reference external" href="https://github.com/clawpack/pyclaw/pull/757">https://github.com/clawpack/pyclaw/pull/757</a></p></li>
+<li><p><cite>examples/euler_2d/euler_2d.py</cite> no longer runs a simulation when it
+is imported; it now has a <cite>setup()</cite> function like the other examples.</p></li>
+<li><p><cite>examples/euler_2d/quadrants.py</cite> can now be run with PETSc.</p></li>
+<li><p>The regression data for <cite>examples/euler_2d/quadrants.py</cite> with the
+HLLE solver was regenerated because of the HLLE bug fix in riemann
+(see above), and <cite>examples/mhd_1d</cite> imports its constants from
+<cite>clawpack.riemann.mhd_roe_1D_constants</cite>, the new name of that module.</p></li>
+</ul>
+</li>
+<li><p><strong>Tests.</strong>
+The PyClaw and PetClaw I/O tests and the ForestClaw tests were not
+being collected by <cite>pytest</cite>, and some of them could not fail.  They
+have been rewritten and are now run (the PetClaw I/O tests are still
+skipped in continuous integration, which has no MPI-enabled <cite>h5py</cite>).
+Tests now write their output to temporary directories rather than the
+source tree.  Continuous integration now runs on Linux for each pull
+request, with debug and optimized builds, and on macOS nightly.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/clawpack/pyclaw/compare/v5.14.0...v5.15.0">pyclaw diffs</a></p>
+</section>
+</section>
+<section id="other-clawpack-repositories">
+<h1>Other Clawpack Repositories<a class="headerlink" href="#other-clawpack-repositories" title="Link to this heading">¶</a></h1>
+<p>The repositories below are not included in the Clawpack tarfile or pip
+install, but changes to these repositories may also be of interest.</p>
+<ul class="simple">
+<li><p><cite>apps</cite>: the storm surge tutorial notebook was reworked and a new
+meteorological forcing notebook was added.</p></li>
+<li><p><a class="reference external" href="https://github.com/clawpack/apps/compare/v5.13.1...v5.15.0">apps diffs</a></p></li>
+<li><p><a class="reference external" href="https://github.com/clawpack/doc/compare/v5.12.x...dev">doc diffs</a></p></li>
+<li><p><a class="reference external" href="https://github.com/clawpack/docker-files/compare/v5.13.1...v5.15.0">docker-files diffs</a></p></li>
+</ul>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p><a href="http://clawpack.org/">
+    <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
+</a>
+<h2>Version 5.15.x</h2>
+</p>
+  <div>
+    <h3><a href="contents.html">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">v5.15.0 release notes</a><ul>
+<li><a class="reference internal" href="#changes-that-are-not-backward-compatible">Changes that are not backward compatible</a></li>
+<li><a class="reference internal" href="#general-changes">General changes</a></li>
+<li><a class="reference internal" href="#changes-to-classic">Changes to classic</a></li>
+<li><a class="reference internal" href="#changes-to-clawutil">Changes to clawutil</a></li>
+<li><a class="reference internal" href="#changes-to-visclaw">Changes to visclaw</a></li>
+<li><a class="reference internal" href="#changes-to-riemann">Changes to riemann</a></li>
+<li><a class="reference internal" href="#changes-to-amrclaw">Changes to amrclaw</a></li>
+<li><a class="reference internal" href="#changes-to-geoclaw">Changes to geoclaw</a></li>
+<li><a class="reference internal" href="#changes-to-pyclaw">Changes to PyClaw</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#other-clawpack-repositories">Other Clawpack Repositories</a></li>
+</ul>
+
+  </div><h3>Related Topics</h3>
+<ul>
+  <li><a href="contents.html">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+<div class="widget navlinks">
+  <h3>This Page</h3>
+  <ul class="this-page-menu">
+    <li><a href="_sources/release_5_15_0.rst.txt"
+            rel="nofollow"
+            target="_blank">Source .rst</a></li>
+    <li><a href="https://github.com/clawpack/doc/blob/dev/doc/release_5_15_0.rst"
+            rel="nofollow"
+            target="_blank">Source on GitHub</a></li>
+     <li><a href="https://github.com/clawpack/doc/commits/dev/doc/release_5_15_0.rst"
+             rel="nofollow"
+             target="_blank">History</a></li>
+    <li><a href="https://github.com/clawpack/doc/edit/dev/doc/release_5_15_0.rst"
+            rel="nofollow"
+            target="_blank">Suggest Edits</a></li>
+     <li><a href="https://github.com/clawpack/doc/issues/new/choose"
+             rel="nofollow"
+             target="_blank">Raise an Issue</a></li>
+  </ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+<h4>Latest Version</h4>
+<ul>
+  <li><a href="./dev/release_5_15_0.html">dev</a></li>
+  <li><a href="release_5_15_0.html">v5.15.x</a></li>
+</ul>
+<h4>Older Versions</h4>
+<ul>
+  <li><a href="./v5.10.x/index.html">v5.10.x</a></li>
+  <li><a href="./v5.11.x/index.html">v5.11.x</a></li>
+  <li><a href="./v5.12.x/index.html">v5.12.x</a></li>
+  <li><a href="./v5.13.x/index.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/index.html">v5.14.x</a></li>
+  <li><a href="./v5.7.x/index.html">v5.7.x</a></li>
+  <li><a href="./v5.8.x/index.html">v5.8.x</a></li>
+  <li><a href="./v5.9.x/index.html">v5.9.x</a></li>
+</ul>
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+  <div class="footer">
+    &copy; Copyright CC-BY 2026, The Clawpack Development Team.
+    Created using <a href="http://sphinx.pocoo.org/">Sphinx</a>.
+  </div>
+  <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-44811544-1', 'auto');
+  ga('send', 'pageview');
+
+  </script>
+  
+  </body>
+</html>

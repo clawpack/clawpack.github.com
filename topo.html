@@ -5,13 +5,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Topography data &#8212; Clawpack 5.14.x documentation</title>
+    <title>Topography data &#8212; Clawpack 5.15.x documentation</title>
     <link rel="stylesheet" href="_static/base.css" type="text/css" />
     <link rel="stylesheet" href="_static/layout.css" type="text/css" />
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <script src="_static/documentation_options.js?v=f5e26b61"></script>
+    <script src="_static/documentation_options.js?v=84372138"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="icon" href="_static/clawicon.ico"/>
@@ -19,7 +19,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Grid registration" href="grid_registration.html" />
-    <link rel="prev" title="Cautionary Hints on using GeoClaw" href="geohints.html" /> 
+    <link rel="prev" title="Changes to topo and dtopo handling (planned for v5.15.0)" href="topochanges.html" /> 
   </head><body>
 <div id="main-wrapper" class="sphinx">
 <div id="header-wrapper">
@@ -68,9 +68,9 @@
           <a href="grid_registration.html" title="Grid registration"
              accesskey="N">next</a> |</li>
         <li class="right" >
-          <a href="geohints.html" title="Cautionary Hints on using GeoClaw"
+          <a href="topochanges.html" title="Changes to topo and dtopo handling (planned for v5.15.0)"
              accesskey="P">previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.14.x documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="geoclaw.html" accesskey="U">GeoClaw Description and Contents</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Topography data</a></li> 
       </ul>
@@ -83,6 +83,12 @@
             
   <section id="topography-data">
 <span id="topo"></span><h1>Topography data<a class="headerlink" href="#topography-data" title="Link to this heading">¶</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Many changes are being implemented in the way topo and dtopo
+files are handled, in both the Python tools and the Fortran code.
+See <a class="reference internal" href="topochanges.html#topochanges"><span class="std std-ref">Changes to topo and dtopo handling (planned for v5.15.0)</span></a> for a summary.</p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
@@ -91,12 +97,13 @@
 <li><p><a class="reference internal" href="topo_order.html#topo-order"><span class="std std-ref">Topography file ordering</span></a></p></li>
 <li><p><a class="reference internal" href="tsunamidata.html#tsunamidata"><span class="std std-ref">Some sources of tsunami data</span></a></p></li>
 <li><p><a class="reference internal" href="dtopo.html#dtopo"><span class="std std-ref">Moving topography displacement files</span></a></p></li>
+<li><p><span class="xref std std-ref">g_input</span></p></li>
 </ul>
 </div>
 <p>The <a class="reference internal" href="geoclaw.html#geoclaw"><span class="std std-ref">GeoClaw Description and Contents</span></a> software for flow over topography requires at least one
 topo file to be input, see <a class="reference internal" href="setrun_geoclaw.html#setrun-geoclaw"><span class="std std-ref">Specifying GeoClaw parameters in setrun.py</span></a>.</p>
-<p>Currently topo files are restricted to three possible formats as ASCII files, or
-NetCDF files are also allowed.</p>
+<p>Currently topo files are restricted to three possible formats as ASCII files,
+and netCDF files.</p>
 <p>In the descriptions below it is assumed that the topo file gives the
 elevation of the topography (relative to some reference level) as a value of
 z at each (x,y) point on a rectangular grid.  Only uniformly spaced
@@ -244,14 +251,8 @@ registration!  See <a class="reference internal" href="grid_registration.html#gr
 </div></blockquote>
 <p><strong>topotype = 4</strong></p>
 <blockquote>
-<div><p>This file type is not ASCII but rather in a NetCDF4 format supported by the
-<a class="reference external" href="http://cfconventions.org">CF MetaData conventions (v. 1.6)</a>. Files
-that conform to this standard can be read in by GeoClaw.  The <cite>topotools</cite>
-module also has support for reading and writing (including therefore
-conversion) of these types of bathymetry files (see <a class="reference internal" href="#topo-netcdf"><span class="std std-ref">NetCDF format</span></a>
-below).  To use this functionality
-you will need to add <em>-DNETCDF</em> to the <em>FFLAGS</em> variable either by the
-command line or in the Makefile.</p>
+<div><p>Read in netCDF formatted topography data.  See <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> for
+NetCDF topography format information.</p>
 </div></blockquote>
 </div></blockquote>
 <p>The Fortran code will recognize headers for <em>topotype</em> 2
@@ -279,25 +280,30 @@ is set up to automatically download topo files via:</p>
 <a class="reference internal" href="tsunamidata.html#tsunamidata"><span class="std std-ref">Some sources of tsunami data</span></a> for some links.</p>
 <p>Some Python tools for working with topography files are available, see
 <a class="reference internal" href="topotools.html#topotools"><span class="std std-ref">Python tools for working with topo and dtopo</span></a>.</p>
-<section id="netcdf-format">
-<span id="topo-netcdf"></span><h3>NetCDF format<a class="headerlink" href="#netcdf-format" title="Link to this heading">¶</a></h3>
-<p>Topofiles can be read in netCDF format, either from local <cite>.nc</cite> files or
-from some online databases that provide netCDF servers, e.g. the
-<a class="reference external" href="https://www.ncei.noaa.gov/thredds/remoteCatalogService?catalog=https://www.ngdc.noaa.gov/thredds/demCatalog.xml">NOAA THREDDS server</a>.
-Use the
-<a class="reference external" href="topotools_module.html#clawpack.geoclaw.topotools.read_netcdf">topotools.read_netcdf</a>
-function.  Note that this also allows reading in only a subset of the data,
-both limiting the extent and the resolution, e.g. by sampling every other
-point (by setting <cite>coarsen=2</cite>). This is particularly useful if you only want
-a subset of a huge online netCDF file (e.g. coastal DEMs at 1/3 arcsecond
-resolution are typically several gigabytes).</p>
+<section id="noaa-thredds-server">
+<span id="noaa-thredds"></span><h3>NOAA THREDDS server<a class="headerlink" href="#noaa-thredds-server" title="Link to this heading">¶</a></h3>
+<p>The <a class="reference external" href="https://www.ncei.noaa.gov/thredds/remoteCatalogService?catalog=https://www.ngdc.noaa.gov/thredds/demCatalog.xml">NOAA THREDDS server</a>
+can be used to access a variety of topography data sets, including the etopo1
+global data set at 1 arcminute resolution and the etopo2 global data set at 2
+arcminute resolution.  These are available in netCDF format and can be read
+directly into GeoClaw.  As a convenience, you can use the
+<a class="reference external" href="topotools_module.html#clawpack.geoclaw.topotools.fetch_remote_topo">topotools.fetch_remote_topo</a> function
+(the older <cite>topotools.read_netcdf</cite> function is now deprecated in favor of it).
+Note that this also allows reading in only a subset of the data, both limiting
+the extent (via <cite>crop_extent</cite>) and the resolution, e.g. by sampling every
+other point (by setting <cite>coarsen=2</cite>). This is particularly useful if you only
+want a subset of a huge
+online netCDF file (e.g. coastal DEMs at 1/3 arcsecond resolution are typically
+several gigabytes).  See <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> for more details on working with
+netCDF files.</p>
 <p>The dictionary <cite>topotools.remote_topo_urls</cite> contains some useful URLs for
 etopo and a few other NOAA THREDDS datasets. This allows reading etopo
-60 arc-second data, for example, via:</p>
+30 arc-second data, for example, via:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">clawpack.geoclaw</span><span class="w"> </span><span class="kn">import</span> <span class="n">topotools</span>
-<span class="n">extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">135</span><span class="p">,</span> <span class="o">-</span><span class="mi">120</span><span class="p">,</span> <span class="mi">38</span><span class="p">,</span> <span class="mi">52</span><span class="p">]</span>
-<span class="n">topo</span> <span class="o">=</span> <span class="n">topotools</span><span class="o">.</span><span class="n">read_netcdf</span><span class="p">(</span><span class="s1">'etopo22_60s'</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">extent</span><span class="p">,</span>
-                             <span class="n">coarsen</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">crop_extent</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">135</span><span class="p">,</span> <span class="o">-</span><span class="mi">120</span><span class="p">,</span> <span class="mi">38</span><span class="p">,</span> <span class="mi">52</span><span class="p">]</span>
+<span class="n">topo</span> <span class="o">=</span> <span class="n">topotools</span><span class="o">.</span><span class="n">fetch_remote_topo</span><span class="p">(</span><span class="s1">'etopo22_30sec'</span><span class="p">,</span>
+                                   <span class="n">crop_extent</span><span class="o">=</span><span class="n">crop_extent</span><span class="p">,</span>
+                                   <span class="n">coarsen</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>A quick plot of the topography can then be created using:</p>
@@ -311,13 +317,15 @@ and the topo can be saved as an ASCII raster topofile via, e.g.:</p>
            <span class="n">grid_registration</span><span class="o">=</span><span class="s1">'llcenter'</span><span class="p">,</span> <span class="n">Z_format</span><span class="o">=</span><span class="s1">'</span><span class="si">%.1f</span><span class="s1">'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>See <cite>$CLAW/geoclaw/tests/test_etopo1.py</cite> for one example, in which a very
-small patch from the global etopo1 database (which has 1 arcminute resolution)
-is downloaded at different resolutions.</p>
-<p><strong>Note:</strong> Earlier versions of clawpack included <cite>etopotools.py</cite> providing a
-different way to download subsampled etopo1 topography.  That has been
-deprecated since the old way is no longer supported by NOAA and did not
-always do the subsampling properly.</p>
+<p>See the ETOPO integration tests in <cite>$CLAW/geoclaw/tests/test_topotools.py</cite>
+for an example, in which a very small patch from the global etopo1 database
+(which has 1 arcminute resolution) is downloaded at different resolutions.</p>
+<p><strong>Note:</strong> The <cite>etopotools.py</cite> module provides <cite>etopotools.fetch_etopo</cite>, a thin
+convenience wrapper around <cite>fetch_remote_topo</cite> for the etopo netCDF datasets,
+along with a legacy <cite>etopotools.etopo1_download</cite> that fetches subsampled etopo1
+data from an older NOAA WCS endpoint.  That WCS endpoint is no longer reliably
+supported by NOAA, so reading the netCDF data directly via <cite>fetch_remote_topo</cite>
+/ <cite>fetch_etopo</cite> is preferred.</p>
 <p><strong>Note:</strong> Data in the NOAA THREDDS server is referenced to NAVD88, not to MHW!</p>
 <p>See also <a class="reference internal" href="grid_registration.html#grid-registration"><span class="std std-ref">Grid registration</span></a> for important information about the manner
 in which the data downloaded should be interpreted.  For netCDF files the
@@ -364,14 +372,14 @@ component of <em>q</em>) is set accordingly.</p>
 <p><a href="http://clawpack.org/">
     <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
 </a>
-<h2>Version 5.14.x</h2>
+<h2>Version 5.15.x</h2>
 </p>
   <div>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">Topography data</a><ul>
 <li><a class="reference internal" href="#downloading-topography-files">Downloading topography files</a><ul>
-<li><a class="reference internal" href="#netcdf-format">NetCDF format</a></li>
+<li><a class="reference internal" href="#noaa-thredds-server">NOAA THREDDS server</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#topography-displacement-files">Topography displacement files</a></li>
@@ -384,7 +392,7 @@ component of <em>q</em>) is set accordingly.</p>
 <ul>
   <li><a href="contents.html">Documentation overview</a><ul>
   <li><a href="geoclaw.html">GeoClaw Description and Contents</a><ul>
-      <li>Previous: <a href="geohints.html" title="previous chapter">Cautionary Hints on using GeoClaw</a></li>
+      <li>Previous: <a href="topochanges.html" title="previous chapter">Changes to topo and dtopo handling (planned for v5.15.0)</a></li>
       <li>Next: <a href="grid_registration.html" title="next chapter">Grid registration</a></li>
   </ul></li>
   </ul></li>
@@ -422,7 +430,7 @@ component of <em>q</em>) is set accordingly.</p>
 <h4>Latest Version</h4>
 <ul>
   <li><a href="./dev/topo.html">dev</a></li>
-  <li><a href="topo.html">v5.14.x</a></li>
+  <li><a href="topo.html">v5.15.x</a></li>
 </ul>
 <h4>Older Versions</h4>
 <ul>
@@ -430,6 +438,7 @@ component of <em>q</em>) is set accordingly.</p>
   <li><a href="./v5.11.x/topo.html">v5.11.x</a></li>
   <li><a href="./v5.12.x/topo.html">v5.12.x</a></li>
   <li><a href="./v5.13.x/topo.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/topo.html">v5.14.x</a></li>
   <li><a href="./v5.7.x/topo.html">v5.7.x</a></li>
   <li><a href="./v5.8.x/topo.html">v5.8.x</a></li>
   <li><a href="./v5.9.x/topo.html">v5.9.x</a></li>

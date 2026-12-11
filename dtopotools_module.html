@@ -5,13 +5,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>dtopotools module for moving topography &#8212; Clawpack 5.14.x documentation</title>
+    <title>dtopotools module for moving topography &#8212; Clawpack 5.15.x documentation</title>
     <link rel="stylesheet" href="_static/base.css" type="text/css" />
     <link rel="stylesheet" href="_static/layout.css" type="text/css" />
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <script src="_static/documentation_options.js?v=f5e26b61"></script>
+    <script src="_static/documentation_options.js?v=84372138"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="icon" href="_static/clawicon.ico"/>
@@ -70,7 +70,7 @@
         <li class="right" >
           <a href="topotools_module.html" title="topotools module for working with topography data"
              accesskey="P">previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.14.x documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="geoclaw.html" >GeoClaw Description and Contents</a> &#187;</li>
           <li class="nav-item nav-item-2"><a href="topotools.html" accesskey="U">Python tools for working with topo and dtopo</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">dtopotools module for moving topography</a></li> 
@@ -84,20 +84,23 @@
             
   <section id="dtopotools-module-for-moving-topography">
 <span id="dtopotools-module"></span><h1>dtopotools module for moving topography<a class="headerlink" href="#dtopotools-module-for-moving-topography" title="Link to this heading">¶</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Many changes are being implemented in v5.15.0 that change
+the way topo and dtopo
+files are handled, in both the Python tools and the Fortran code.
+See <a class="reference internal" href="topochanges.html#topochanges"><span class="std std-ref">Changes to topo and dtopo handling (planned for v5.15.0)</span></a> for a summary.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="dtopo.html#dtopo"><span class="std std-ref">Moving topography displacement files</span></a></p></li>
+<li><p><a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a></p></li>
+</ul>
+</div>
 <p>See also <a class="reference internal" href="okada.html#okada"><span class="std std-ref">Earthquake sources: Fault slip and the Okada model</span></a> for a discussion of the subfault parameters required
 for the Okada model of seafloor deformation resulting from slip on a
 specified fault plane.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Starting in Version 5.5.0, the subfault parameter <cite>rise_time</cite>
-now refers to the total rise time of a subfault, while <cite>rise_time_starting</cite>
-is the rise time up to the break in the piecewise quadratic
-function defining the rise. By default <cite>rise_time_ending</cite> is set equal to
-<cite>rise_time_starting</cite>.  See the module function <cite>rise_fraction</cite> below
-for more description. (In earlier versions, <cite>rise_time</cite> read in from csv
-files, for example, was erroneously interpreted as <cite>rise_time_starting</cite>
-is now.)</p>
-</div>
 <p>The notebook <a class="reference external" href="http://www.clawpack.org/gallery/_static/notebooks/geoclaw/dtopotools_examples.html">dtopotools_examples.ipynb</a>
 illustrates how to use some of the tools.</p>
 <p>The notebook <a class="reference external" href="http://www.clawpack.org/gallery/_static/notebooks/geoclaw/Okada.html">Okada.ipynb</a>
@@ -138,22 +141,64 @@ writing out dtopo files, and calculating Okada based deformations.</p>
 </dl>
 <dl class="py class">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.CSVFault">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">CSVFault</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subfaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.CSVFault" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">CSVFault</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subfaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.CSVFault" title="Link to this definition">¶</a></dt>
 <dd><p>Fault subclass for reading in CSV formatted files</p>
 <p>Assumes that the first row gives the column headings</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.CSVFault.read">
-<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'top</span> <span class="pre">center'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rupture_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'static'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.CSVFault.read" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'top</span> <span class="pre">center'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rupture_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'static'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.CSVFault.read" title="Link to this definition">¶</a></dt>
 <dd><p>Read in subfault specification at <em>path</em>.</p>
 <p>Creates a list of subfaults from the subfault specification file at
 <em>path</em>.</p>
+<p>Units may be annotated in the column headings, e.g. <code class="docutils literal notranslate"><span class="pre">Depth(km)</span></code>.
+Those are applied; an explicit <em>input_units</em> entry for the same column
+overrides them and a disagreement warns.  See
+<code class="docutils literal notranslate"><span class="pre">dev/design/units_policy.md</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopoFile">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">DTopoFile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">datum</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">settings</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopoFile" title="Link to this definition">¶</a></dt>
+<dd><p>One moving-topography file for <code class="docutils literal notranslate"><span class="pre">rundata.dtopo_data.dtopofiles</span></code>: the
+file plus the settings that turn it into what Fortran loads.</p>
+<p>The same fields, defaults and checks as <code class="xref py py-class docutils literal notranslate"><span class="pre">topotools.TopoFile</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">dtopo_type</span></code> in place of <code class="docutils literal notranslate"><span class="pre">topo_type</span></code>.  Build it with keywords,
+<code class="docutils literal notranslate"><span class="pre">DTopoFile('dtopo.dtt3',</span> <span class="pre">3,</span> <span class="pre">x_shift=360.0)</span></code>, or by setting attributes
+after <code class="docutils literal notranslate"><span class="pre">DTopoFile()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>, <code class="docutils literal notranslate"><span class="pre">coarsen</span></code>, <code class="docutils literal notranslate"><span class="pre">buffer</span></code> and <code class="docutils literal notranslate"><span class="pre">align</span></code> are applied by
+<a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopoFile.read" title="clawpack.geoclaw.dtopotools.DTopoFile.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">read()</span></code></a>, but the Fortran reader does not implement them for dtopo
+yet (mandli/geoclaw#15), so <code class="docutils literal notranslate"><span class="pre">DTopoData.write</span></code> refuses an entry that sets
+them.  <code class="docutils literal notranslate"><span class="pre">x_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">y_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">z_shift</span></code> and <code class="docutils literal notranslate"><span class="pre">negate_z</span></code> reach Fortran.</p>
+<p><code class="docutils literal notranslate"><span class="pre">time_reference</span></code> (netCDF only) is the date of simulation t = 0 for a
+file whose time axis is “&lt;unit&gt; since &lt;date&gt;”.  Leave it unset and the
+file decides: a GeoClaw-written file keeps its times, any other dated
+axis starts at its first time (dev/design/topo_input_roadmap.md §2.8).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">[dtopo_type,</span> <span class="pre">path]</span></code> list form is still accepted in <code class="docutils literal notranslate"><span class="pre">dtopofiles</span></code>
+and is the same as <code class="docutils literal notranslate"><span class="pre">DTopoFile(path,</span> <span class="pre">dtopo_type)</span></code>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopoFile.read">
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopoFile.read" title="Link to this definition">¶</a></dt>
+<dd><p>Read the file with this entry’s settings applied.</p>
+<p>Returns a new <a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography" title="clawpack.geoclaw.dtopotools.DTopography"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopography</span></code></a> in domain coordinates.  Extra
+keywords (<code class="docutils literal notranslate"><span class="pre">time_reference</span></code>, <code class="docutils literal notranslate"><span class="pre">assume_units</span></code>, …) are passed to
+<a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.read" title="clawpack.geoclaw.dtopotools.DTopography.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DTopography.read()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopoFile.read_header">
+<span class="sig-name descname"><span class="pre">read_header</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopoFile.read_header" title="Link to this definition">¶</a></dt>
+<dd><p>Return a <a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography" title="clawpack.geoclaw.dtopotools.DTopography"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopography</span></code></a> holding only the file’s header.</p>
+<p>Its <code class="docutils literal notranslate"><span class="pre">extent</span></code> and <code class="docutils literal notranslate"><span class="pre">delta</span></code> describe the file as stored: no crop and
+no shift.  The deformation array is not read.</p>
 </dd></dl>
 
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopography">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">DTopography</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">DTopography</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography" title="Link to this definition">¶</a></dt>
 <dd><p>Basic object representing moving topography</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopography.dZ_at_t">
@@ -211,7 +256,7 @@ plot_dZ_contours.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopography.read">
-<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography.read" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assume_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crop_extent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coarsen</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buffer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_shift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_shift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z_shift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negate_z</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography.read" title="Link to this definition">¶</a></dt>
 <dd><p>Read in a dtopo file and use to set attributes of this object.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
@@ -222,14 +267,63 @@ plot_dZ_contours.</p>
 </dd>
 </dl>
 </li>
+<li><dl class="simple">
+<dt><em>time_reference</em> - for a NetCDF (dtopo_type=4) file whose time axis</dt><dd><p>is CF datetime (“&lt;unit&gt; since &lt;date&gt;”), the date of simulation
+t=0.  If omitted, the file decides, as in Fortran: a file written
+by <code class="docutils literal notranslate"><span class="pre">DTopography.write</span></code> (marked <code class="docutils literal notranslate"><span class="pre">geoclaw_time_reference</span></code>) keeps
+its times, and any other dated axis starts at its first time.
+See <code class="docutils literal notranslate"><span class="pre">DTopoFile</span></code>.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><em>assume_units</em> (str) - unit of the deformation values, treated as if</dt><dd><p>the file had declared it, so <code class="docutils literal notranslate"><span class="pre">assume_units=&quot;cm&quot;</span></code> also converts.
+ASCII dtopo (types 1/2/3) has no field in which to declare units, so
+this is the only way to state them; omitting it reads meters, the
+format’s unit.  For <code class="docutils literal notranslate"><span class="pre">dtopo_type=4</span></code> it is forwarded to the inspector and
+applies only when the file itself declares nothing.
+See <code class="docutils literal notranslate"><span class="pre">dev/design/units_policy.md</span></code>.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><em>crop_extent</em>, <em>coarsen</em>, <em>buffer</em>, <em>align</em> - crop and subsample</dt><dd><p>the grid (types 2/3/4), as for <code class="docutils literal notranslate"><span class="pre">Topography.read</span></code>.  The crop and
+<code class="docutils literal notranslate"><span class="pre">align</span></code> are in domain coordinates (after the shifts).</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><em>x_shift</em>, <em>y_shift</em>, <em>z_shift</em>, <em>negate_z</em> - added to the</dt><dd><p>coordinates, added to the deformation, flip its sign.</p>
+</dd>
+</dl>
+</li>
 </ul>
 </dd>
 </dl>
+<p>These settings act on this read only; none is stored on the object.
+A file listed in <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> carries them on a <a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopoFile" title="clawpack.geoclaw.dtopotools.DTopoFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopoFile</span></code></a>,
+whose <code class="docutils literal notranslate"><span class="pre">read()</span></code> calls this with them.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopography.read_header">
+<span class="sig-name descname"><span class="pre">read_header</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography.read_header" title="Link to this definition">¶</a></dt>
+<dd><p>Read only the grid header of a gridded dtopo file (types 2/3/4).</p>
+<p>Populates <code class="docutils literal notranslate"><span class="pre">self.extent</span></code> = <code class="docutils literal notranslate"><span class="pre">[x1,</span> <span class="pre">x2,</span> <span class="pre">y1,</span> <span class="pre">y2]</span></code> and <code class="docutils literal notranslate"><span class="pre">self.delta</span></code> =
+<code class="docutils literal notranslate"><span class="pre">(dx,</span> <span class="pre">dy)</span></code> in file coordinates without reading the deformation array,
+so <code class="docutils literal notranslate"><span class="pre">DTopoData.write()</span></code> can size the antimeridian split cheaply
+(mirrors <code class="docutils literal notranslate"><span class="pre">topotools.Topography.read_header</span></code>), and returns
+<code class="docutils literal notranslate"><span class="pre">(mx,</span> <span class="pre">my,</span> <span class="pre">mt)</span></code>.  The ASCII gridded header is nine numeric lines:
+<code class="docutils literal notranslate"><span class="pre">mx,</span> <span class="pre">my,</span> <span class="pre">mt,</span> <span class="pre">xlower,</span> <span class="pre">ylower,</span> <span class="pre">t0,</span> <span class="pre">dx,</span> <span class="pre">dy,</span> <span class="pre">dt</span></code>.  For NetCDF (type 4)
+only the longitude, latitude and time coordinates are read, and the
+extent is reported south to north whatever the file’s storage order,
+as <code class="docutils literal notranslate"><span class="pre">read()</span></code> loads it.  Type 1 (column format) has no header and
+raises here.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.DTopography.write">
-<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dZ_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'%.3f'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography.write" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtopo_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dZ_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'%.3f'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dz_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'float32'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compression</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.DTopography.write" title="Link to this definition">¶</a></dt>
 <dd><p>Write out subfault resulting dtopo to file at <em>path</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Input<span class="colon">:</span></dt>
@@ -237,6 +331,22 @@ plot_dZ_contours.</p>
 <li><p><em>path</em> (path) - Path to the output file to written to.</p></li>
 <li><p><em>dtopo_type</em> (int) - Type of topography file to write out. Default 3.</p></li>
 <li><p><em>dZ_format</em> (str) - format for dZ values printed. Default ‘%.3f’</p></li>
+<li><dl class="simple">
+<dt><em>dz_dtype</em> (str) - on-disk dtype for the deformation variable in a</dt><dd><p>NetCDF (dtopo_type=4) file. Default ‘float32’ (sub-millimeter for
+Earth deformations, half the size); pass ‘float64’ for full
+precision.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><em>compression</em> - NetCDF (dtopo_type=4) zlib compression for the</dt><dd><p>deformation variable. <code class="docutils literal notranslate"><span class="pre">None</span></code>/<code class="docutils literal notranslate"><span class="pre">False</span></code> (default) writes
+uncompressed; <code class="docutils literal notranslate"><span class="pre">True</span></code> uses zlib level 1 + byte shuffle (typically
+shrinks a sparse deformation file several-fold and stays randomly
+readable); an int selects the zlib complevel; a dict is passed
+through verbatim. See <code class="docutils literal notranslate"><span class="pre">netcdf_utils.compression_encoding</span></code>.</p>
+</dd>
+</dl>
+</li>
 </ul>
 </dd>
 </dl>
@@ -297,7 +407,7 @@ is 3.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.Fault">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">Fault</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subfaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.Fault" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">Fault</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subfaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.Fault" title="Link to this definition">¶</a></dt>
 <dd><p>Base Fault class</p>
 <p>A class describing a fault possibly composed of subfaults.</p>
 <dl class="field-list simple">
@@ -403,7 +513,7 @@ by the <em>slip</em>.)</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.Fault.read">
-<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_map</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'centroid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rupture_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'static'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skiprows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delimiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.Fault.read" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column_map</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'centroid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rupture_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'static'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skiprows</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delimiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_units_from_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.Fault.read" title="Link to this definition">¶</a></dt>
 <dd><p>Read in subfault specification at <em>path</em>.</p>
 <p>Creates a list of subfaults from the subfault specification file at
 <em>path</em>.</p>
@@ -497,7 +607,7 @@ Defaults to “standard units”.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="clawpack.geoclaw.dtopotools.Fault1d">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">Fault1d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subfaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.Fault1d" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">clawpack.geoclaw.dtopotools.</span></span><span class="sig-name descname"><span class="pre">Fault1d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subfaults</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_units</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate_specification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clawpack.geoclaw.dtopotools.Fault1d" title="Link to this definition">¶</a></dt>
 <dd><p>Base Fault1d class</p>
 <p>A class describing a 1d fault possibly composed of subfaults.</p>
 </dd></dl>
@@ -1006,106 +1116,13 @@ towards (x2,y2), following
 <p><a href="http://clawpack.org/">
     <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
 </a>
-<h2>Version 5.14.x</h2>
+<h2>Version 5.15.x</h2>
 </p>
   <div>
     <h3><a href="contents.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">dtopotools module for moving topography</a><ul>
-<li><a class="reference internal" href="#module-clawpack.geoclaw.dtopotools">Documentation auto-generated from the module docstrings</a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.CSVFault"><code class="docutils literal notranslate"><span class="pre">CSVFault</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.CSVFault.read"><code class="docutils literal notranslate"><span class="pre">CSVFault.read()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography"><code class="docutils literal notranslate"><span class="pre">DTopography</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.dZ_at_t"><code class="docutils literal notranslate"><span class="pre">DTopography.dZ_at_t()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.dZ_max"><code class="docutils literal notranslate"><span class="pre">DTopography.dZ_max()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.make_function"><code class="docutils literal notranslate"><span class="pre">DTopography.make_function()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.plot_dZ_colors"><code class="docutils literal notranslate"><span class="pre">DTopography.plot_dZ_colors()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.plot_dZ_contours"><code class="docutils literal notranslate"><span class="pre">DTopography.plot_dZ_contours()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.read"><code class="docutils literal notranslate"><span class="pre">DTopography.read()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography.write"><code class="docutils literal notranslate"><span class="pre">DTopography.write()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography1d"><code class="docutils literal notranslate"><span class="pre">DTopography1d</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography1d.dZ_at_t"><code class="docutils literal notranslate"><span class="pre">DTopography1d.dZ_at_t()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography1d.dZ_cellave_at_t"><code class="docutils literal notranslate"><span class="pre">DTopography1d.dZ_cellave_at_t()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography1d.read"><code class="docutils literal notranslate"><span class="pre">DTopography1d.read()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.DTopography1d.write"><code class="docutils literal notranslate"><span class="pre">DTopography1d.write()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault"><code class="docutils literal notranslate"><span class="pre">Fault</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.Mo"><code class="docutils literal notranslate"><span class="pre">Fault.Mo()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.Mw"><code class="docutils literal notranslate"><span class="pre">Fault.Mw()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.containing_rect"><code class="docutils literal notranslate"><span class="pre">Fault.containing_rect()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.create_dtopo_xy"><code class="docutils literal notranslate"><span class="pre">Fault.create_dtopo_xy()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.create_dtopography"><code class="docutils literal notranslate"><span class="pre">Fault.create_dtopography()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.plot_subfaults"><code class="docutils literal notranslate"><span class="pre">Fault.plot_subfaults()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.plot_subfaults_depth"><code class="docutils literal notranslate"><span class="pre">Fault.plot_subfaults_depth()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.read"><code class="docutils literal notranslate"><span class="pre">Fault.read()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.set_dynamic_slip"><code class="docutils literal notranslate"><span class="pre">Fault.set_dynamic_slip()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault.write"><code class="docutils literal notranslate"><span class="pre">Fault.write()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Fault1d"><code class="docutils literal notranslate"><span class="pre">Fault1d</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.Mw"><code class="docutils literal notranslate"><span class="pre">Mw()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SiftFault"><code class="docutils literal notranslate"><span class="pre">SiftFault</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SiftFault.set_subfaults"><code class="docutils literal notranslate"><span class="pre">SiftFault.set_subfaults()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault"><code class="docutils literal notranslate"><span class="pre">SubFault</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.Mo"><code class="docutils literal notranslate"><span class="pre">SubFault.Mo()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.calculate_geometry"><code class="docutils literal notranslate"><span class="pre">SubFault.calculate_geometry()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.calculate_geometry_triangles"><code class="docutils literal notranslate"><span class="pre">SubFault.calculate_geometry_triangles()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.centers"><code class="docutils literal notranslate"><span class="pre">SubFault.centers</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.convert_to_standard_units"><code class="docutils literal notranslate"><span class="pre">SubFault.convert_to_standard_units()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.coordinate_specification"><code class="docutils literal notranslate"><span class="pre">SubFault.coordinate_specification</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.corners"><code class="docutils literal notranslate"><span class="pre">SubFault.corners</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.depth"><code class="docutils literal notranslate"><span class="pre">SubFault.depth</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.dip"><code class="docutils literal notranslate"><span class="pre">SubFault.dip</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.dynamic_slip"><code class="docutils literal notranslate"><span class="pre">SubFault.dynamic_slip()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.gauss_pts"><code class="docutils literal notranslate"><span class="pre">SubFault.gauss_pts</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.latitude"><code class="docutils literal notranslate"><span class="pre">SubFault.latitude</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.length"><code class="docutils literal notranslate"><span class="pre">SubFault.length</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.longitude"><code class="docutils literal notranslate"><span class="pre">SubFault.longitude</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.mu"><code class="docutils literal notranslate"><span class="pre">SubFault.mu</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.okada"><code class="docutils literal notranslate"><span class="pre">SubFault.okada()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.rake"><code class="docutils literal notranslate"><span class="pre">SubFault.rake</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.rise_shape"><code class="docutils literal notranslate"><span class="pre">SubFault.rise_shape</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.rise_time"><code class="docutils literal notranslate"><span class="pre">SubFault.rise_time</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.rise_time_starting"><code class="docutils literal notranslate"><span class="pre">SubFault.rise_time_starting</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.rupture_time"><code class="docutils literal notranslate"><span class="pre">SubFault.rupture_time</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.rupture_type"><code class="docutils literal notranslate"><span class="pre">SubFault.rupture_type</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.set_corners"><code class="docutils literal notranslate"><span class="pre">SubFault.set_corners()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.slip"><code class="docutils literal notranslate"><span class="pre">SubFault.slip</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.strike"><code class="docutils literal notranslate"><span class="pre">SubFault.strike</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault.width"><code class="docutils literal notranslate"><span class="pre">SubFault.width</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d"><code class="docutils literal notranslate"><span class="pre">SubFault1d</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d.coordinate_specification"><code class="docutils literal notranslate"><span class="pre">SubFault1d.coordinate_specification</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d.latitude"><code class="docutils literal notranslate"><span class="pre">SubFault1d.latitude</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d.length"><code class="docutils literal notranslate"><span class="pre">SubFault1d.length</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d.longitude"><code class="docutils literal notranslate"><span class="pre">SubFault1d.longitude</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d.rake"><code class="docutils literal notranslate"><span class="pre">SubFault1d.rake</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubFault1d.strike"><code class="docutils literal notranslate"><span class="pre">SubFault1d.strike</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubdividedPlaneFault"><code class="docutils literal notranslate"><span class="pre">SubdividedPlaneFault</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.SubdividedPlaneFault.subdivide"><code class="docutils literal notranslate"><span class="pre">SubdividedPlaneFault.subdivide()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.TensorProductFault"><code class="docutils literal notranslate"><span class="pre">TensorProductFault</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.UCSBFault"><code class="docutils literal notranslate"><span class="pre">UCSBFault</span></code></a><ul>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.UCSBFault.read"><code class="docutils literal notranslate"><span class="pre">UCSBFault.read()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.plot_dZ_colors"><code class="docutils literal notranslate"><span class="pre">plot_dZ_colors()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.plot_dZ_contours"><code class="docutils literal notranslate"><span class="pre">plot_dZ_contours()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.rise_fraction"><code class="docutils literal notranslate"><span class="pre">rise_fraction()</span></code></a></li>
-<li><a class="reference internal" href="#clawpack.geoclaw.dtopotools.strike_direction"><code class="docutils literal notranslate"><span class="pre">strike_direction()</span></code></a></li>
-</ul>
-</li>
+<li><a class="reference internal" href="#module-clawpack.geoclaw.dtopotools">Documentation auto-generated from the module docstrings</a></li>
 </ul>
 </li>
 </ul>
@@ -1154,7 +1171,7 @@ towards (x2,y2), following
 <h4>Latest Version</h4>
 <ul>
   <li><a href="./dev/dtopotools_module.html">dev</a></li>
-  <li><a href="dtopotools_module.html">v5.14.x</a></li>
+  <li><a href="dtopotools_module.html">v5.15.x</a></li>
 </ul>
 <h4>Older Versions</h4>
 <ul>
@@ -1162,6 +1179,7 @@ towards (x2,y2), following
   <li><a href="./v5.11.x/dtopotools_module.html">v5.11.x</a></li>
   <li><a href="./v5.12.x/dtopotools_module.html">v5.12.x</a></li>
   <li><a href="./v5.13.x/dtopotools_module.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/dtopotools_module.html">v5.14.x</a></li>
   <li><a href="./v5.7.x/dtopotools_module.html">v5.7.x</a></li>
   <li><a href="./v5.8.x/dtopotools_module.html">v5.8.x</a></li>
   <li><a href="./v5.9.x/dtopotools_module.html">v5.9.x</a></li>

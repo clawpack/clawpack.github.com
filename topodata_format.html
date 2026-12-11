@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>topo.data and dtopo.data File Formats &#8212; Clawpack 5.15.x documentation</title>
+    <link rel="stylesheet" href="_static/base.css" type="text/css" />
+    <link rel="stylesheet" href="_static/layout.css" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <script src="_static/documentation_options.js?v=84372138"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="icon" href="_static/clawicon.ico"/>
+    <link rel="author" title="About these documents" href="about.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="GeoClaw NetCDF Input System" href="netcdf.html" />
+    <link rel="prev" title="Topography file ordering" href="topo_order.html" /> 
+  </head><body>
+<div id="main-wrapper" class="sphinx">
+<div id="header-wrapper">
+  <section id="header">
+    <!-- <h1><a href="http://clawpack.org/">Clawpack</a></h1> -->
+    <h1><a href="http://clawpack.org/">Clawpack-5</a></h1> 
+    <nav>
+      <ul>
+        <li>
+          <a href="contents.html">Docs</a>
+        </li>
+        <li>
+          <a href="installing.html">Install</a>
+        </li>
+        <li>
+          <a class="" href="http://clawpack.org/gallery/index.html">Gallery</a>
+        </li>
+        <li>
+          <a href="about.html">Citation</a>
+        </li>
+        <li>
+          <a class="active" href="http://github.com/clawpack">GitHub</a>
+        </li>
+        <li>
+          <a class="" href="community.html">Community</a>
+        </li>
+        <li>
+          <a class="" href="developers.html">Contribute</a>
+        </li>
+      </ul>
+    </nav>
+  </section>
+<div class="decoration"></div>
+</div>
+
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="py-modindex.html" title="Python Module Index"
+             >modules</a> |</li>
+        <li class="right" >
+          <a href="netcdf.html" title="GeoClaw NetCDF Input System"
+             accesskey="N">next</a> |</li>
+        <li class="right" >
+          <a href="topo_order.html" title="Topography file ordering"
+             accesskey="P">previous</a> |</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
+          <li class="nav-item nav-item-1"><a href="geoclaw.html" accesskey="U">GeoClaw Description and Contents</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">topo.data and dtopo.data File Formats</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="topo-data-and-dtopo-data-file-formats">
+<span id="topodata-format"></span><h1>topo.data and dtopo.data File Formats<a class="headerlink" href="#topo-data-and-dtopo-data-file-formats" title="Link to this heading">¶</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">topo.data</span></code> and <code class="docutils literal notranslate"><span class="pre">dtopo.data</span></code> are written by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code>, through
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">TopographyData.write()</span></code>
+and <code class="xref py py-meth docutils literal notranslate"><span class="pre">DTopoData.write()</span></code>.
+They are not meant to be written by hand.  Change <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> instead,
+and run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code> again.</p>
+</div>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">topo.data</span></code> lists the topography grids of a run, and <code class="docutils literal notranslate"><span class="pre">dtopo.data</span></code> the
+moving-topography (dtopo) files.  For each one it gives the file, its format,
+and the settings that turn the file into the grid GeoClaw loads: crop,
+coarsening, shifts and so on.  The Fortran routines <code class="docutils literal notranslate"><span class="pre">read_topo_settings</span></code>
+and <code class="docutils literal notranslate"><span class="pre">read_dtopo_settings</span></code> in <code class="docutils literal notranslate"><span class="pre">topo_module.f90</span></code> read them.</p>
+<p>Every line that holds a value has the form:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">value</span>                <span class="o">=</span><span class="p">:</span> <span class="n">key</span>                  <span class="c1"># optional comment</span>
+</pre></div>
+</div>
+<p>Fortran reads the value and then checks that the key is the one it expects
+at that point.  A file from a different version of GeoClaw, with lines
+added, removed or reordered, therefore stops the run instead of being misread:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ERROR reading topo.data: expected the line for 'topo_path', found:
+  '/path/to/topo.nc'   # topo_path
+  The file was written by a different version of GeoClaw.
+  Regenerate topo.data with 'make data'.
+</pre></div>
+</div>
+<p>Blank lines and lines starting with <code class="docutils literal notranslate"><span class="pre">#</span></code> are skipped.</p>
+<p>Values are written as follows:</p>
+<ul class="simple">
+<li><p><strong>Unset values are</strong> <code class="docutils literal notranslate"><span class="pre">None</span></code>, for example a <code class="docutils literal notranslate"><span class="pre">crop_extent</span></code> or <code class="docutils literal notranslate"><span class="pre">align</span></code>
+that was not given, or a netCDF file that declares no fill value.</p></li>
+<li><p><strong>Strings are quoted</strong> with single quotes; a quote inside a path is doubled.
+Paths containing spaces or commas are read correctly.</p></li>
+<li><p><strong>Logicals are</strong> <code class="docutils literal notranslate"><span class="pre">T</span></code> <strong>or</strong> <code class="docutils literal notranslate"><span class="pre">F</span></code>.</p></li>
+<li><p><strong>Lists</strong> are space-separated, e.g. <code class="docutils literal notranslate"><span class="pre">-95.0</span> <span class="pre">-65.0</span> <span class="pre">15.0</span> <span class="pre">45.0</span></code>.</p></li>
+</ul>
+</section>
+<section id="topo-data">
+<h2>topo.data<a class="headerlink" href="#topo-data" title="Link to this heading">¶</a></h2>
+<section id="header">
+<h3>Header<a class="headerlink" href="#header" title="Link to this heading">¶</a></h3>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mf">99999.0</span>              <span class="o">=</span><span class="p">:</span> <span class="n">topo_missing</span>         <span class="c1"># replace no_data_value in topofile</span>
+<span class="mi">0</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">test_topography</span>      <span class="c1"># (Type topography specification)</span>
+<span class="mi">2</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">ntopofiles</span>
+</pre></div>
+</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">topo_missing</span></code></dt><dd><p>Value that replaces each file’s own <code class="docutils literal notranslate"><span class="pre">no_data_value</span></code> after loading
+(default <code class="docutils literal notranslate"><span class="pre">99999.0</span></code>).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">test_topography</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">0</span></code> means use the files listed below.  <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">3</span></code> select built-in
+analytic bathymetries, and no file blocks follow.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ntopofiles</span></code></dt><dd><p>Number of file blocks that follow.  A netCDF file whose crop crosses the
+antimeridian is written as two blocks (see <code class="docutils literal notranslate"><span class="pre">lon_wrap_offset</span></code> below), so
+this can be larger than the number of entries in <code class="docutils literal notranslate"><span class="pre">topofiles</span></code>.</p>
+</dd>
+</dl>
+</section>
+<section id="per-file-block">
+<h3>Per-file block<a class="headerlink" href="#per-file-block" title="Link to this heading">¶</a></h3>
+<p>One block per topography grid, in priority order: the last block has the
+highest priority (see <a class="reference internal" href="#priority-convention"><span class="std std-ref">Priority Convention</span></a>).  Every block has these 11
+lines:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s1">'/data/etopo.tt3'</span>    <span class="o">=</span><span class="p">:</span> <span class="n">topo_path</span>
+<span class="mi">3</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">topo_type</span>
+<span class="kc">None</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">crop_extent</span>          <span class="c1"># [x1 x2 y1 y2], domain coordinates</span>
+<span class="mi">1</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">coarsen</span>
+<span class="mi">0</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">buffer</span>               <span class="c1"># grid points</span>
+<span class="kc">None</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">align</span>                <span class="c1"># [x y]</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">x_shift</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">y_shift</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">z_shift</span>
+<span class="n">F</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">negate_z</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">lon_wrap_offset</span>
+</pre></div>
+</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">topo_path</span></code></dt><dd><p>Absolute path to the file.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">topo_type</span></code></dt><dd><p>Format of the file: <code class="docutils literal notranslate"><span class="pre">2</span></code> or <code class="docutils literal notranslate"><span class="pre">3</span></code> (ASCII), <code class="docutils literal notranslate"><span class="pre">4</span></code> (netCDF) or <code class="docutils literal notranslate"><span class="pre">5</span></code>
+(GeoTIFF); see <a class="reference internal" href="topo.html#topo"><span class="std std-ref">Topography data</span></a>.  A negative value flips the sign of Z on
+load.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">crop_extent</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">x1</span> <span class="pre">x2</span> <span class="pre">y1</span> <span class="pre">y2</span></code>, the region to keep, in domain coordinates (after
+<code class="docutils literal notranslate"><span class="pre">x_shift</span></code>/<code class="docutils literal notranslate"><span class="pre">y_shift</span></code>), or <code class="docutils literal notranslate"><span class="pre">None</span></code> for the whole file.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">coarsen</span></code></dt><dd><p>Keep every <code class="docutils literal notranslate"><span class="pre">coarsen</span></code>-th point (<code class="docutils literal notranslate"><span class="pre">1</span></code> keeps all of them).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">buffer</span></code></dt><dd><p>Number of grid points kept outside <code class="docutils literal notranslate"><span class="pre">crop_extent</span></code> on each side.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">align</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span></code>, a point the coarsened grid passes through, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to start
+the coarsened grid at <code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>.  <code class="docutils literal notranslate"><span class="pre">0.0</span> <span class="pre">0.0</span></code> is a real value here,
+a lattice through the origin, not “unset”.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">x_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">y_shift</span></code></dt><dd><p>Added to the file’s coordinates: <code class="docutils literal notranslate"><span class="pre">x_domain</span> <span class="pre">=</span> <span class="pre">x_file</span> <span class="pre">+</span> <span class="pre">x_shift</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">z_shift</span></code></dt><dd><p>Added to every value that is not missing, after <code class="docutils literal notranslate"><span class="pre">negate_z</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">negate_z</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">T</span></code> flips the sign of every value, independently of a negative
+<code class="docutils literal notranslate"><span class="pre">topo_type</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">lon_wrap_offset</span></code></dt><dd><p>Added to the file’s longitudes, for a netCDF file.  It is <code class="docutils literal notranslate"><span class="pre">0.0</span></code> unless
+the crop crosses the antimeridian: such a crop is written as two blocks
+for the same file, one with offset <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and one with <code class="docutils literal notranslate"><span class="pre">360.0</span></code> or
+<code class="docutils literal notranslate"><span class="pre">-360.0</span></code>.  For an ASCII file it must be <code class="docutils literal notranslate"><span class="pre">0.0</span></code>.</p>
+</dd>
+</dl>
+<p>These settings come from the <a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.TopoFile" title="clawpack.geoclaw.topotools.TopoFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopoFile</span></code></a>
+entry in <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code>; see <a class="reference internal" href="setrun_geoclaw.html#setrun-topo-preprocessing"><span class="std std-ref">Topography file settings</span></a>.</p>
+</section>
+<section id="netcdf-lines-topo-type-4">
+<span id="netcdf-descriptor-block"></span><h3>netCDF lines (<code class="docutils literal notranslate"><span class="pre">topo_type</span> <span class="pre">=</span> <span class="pre">4</span></code>)<a class="headerlink" href="#netcdf-lines-topo-type-4" title="Link to this heading">¶</a></h3>
+<p>A netCDF block has 7 more lines, all prefixed <code class="docutils literal notranslate"><span class="pre">nc_</span></code>, written by <code class="docutils literal notranslate"><span class="pre">make</span>
+<span class="pre">data</span></code> after inspecting the file:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s1">'elevation'</span>          <span class="o">=</span><span class="p">:</span> <span class="n">nc_var_name</span>
+<span class="s1">'lon'</span>                <span class="o">=</span><span class="p">:</span> <span class="n">nc_x_name</span>
+<span class="s1">'lat'</span>                <span class="o">=</span><span class="p">:</span> <span class="n">nc_y_name</span>
+<span class="s1">'m'</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">nc_units</span>
+<span class="mf">1.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">nc_scale_factor</span>
+<span class="kc">None</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">nc_fill_value</span>
+<span class="s1">'abort'</span>              <span class="o">=</span><span class="p">:</span> <span class="n">nc_fill_action</span>
+</pre></div>
+</div>
+<p>They hold only <strong>names, unit conversions and choices</strong> about the run.  Values
+taken from the file’s data, such as the grid spacing or the extent, stay in the
+file; Fortran reads them from it.  Fortran also works out the order of the
+dimensions and the direction of the y axis from the file.</p>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_var_name</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_x_name</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_y_name</span></code></dt><dd><p>Names of the elevation variable and of the x and y coordinate variables.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_units</span></code></dt><dd><p>The elevation variable’s <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute, exactly as it appeared when
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code> ran, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if it had none.  Fortran compares it with
+the file and stops if it has changed, since <code class="docutils literal notranslate"><span class="pre">nc_scale_factor</span></code> was
+computed from it:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ERROR: /data/gebco.nc
+  changed since make data: units of elevation are now 'cm', topo.data has 'm'
+  Regenerate topo.data with 'make data'.
+</pre></div>
+</div>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_scale_factor</span></code></dt><dd><p>Multiplies the values to give meters: <code class="docutils literal notranslate"><span class="pre">1.0</span></code> for a file in meters,
+<code class="docutils literal notranslate"><span class="pre">1000.0</span></code> for one in kilometers.  Units are resolved once, in Python;
+Fortran only applies the factor.  A file with no <code class="docutils literal notranslate"><span class="pre">units</span></code> is read as
+meters; see <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_fill_value</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_fill_action</span></code></dt><dd><p>The file’s fill value (<code class="docutils literal notranslate"><span class="pre">None</span></code> if it declares none), and what to do if
+fill values fall inside the region loaded.  For topography this is always
+<code class="docutils literal notranslate"><span class="pre">'abort'</span></code>: missing values inside the region stop the run.</p>
+</dd>
+</dl>
+</section>
+</section>
+<section id="dtopo-data">
+<h2>dtopo.data<a class="headerlink" href="#dtopo-data" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">dtopo.data</span></code> has the same notation:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">2</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">mdtopofiles</span>
+
+<span class="s1">'/data/okada.dtt3'</span>   <span class="o">=</span><span class="p">:</span> <span class="n">dtopo_path</span>
+<span class="mi">3</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">dtopo_type</span>
+<span class="kc">None</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">crop_extent</span>          <span class="c1"># [x1 x2 y1 y2], domain coordinates</span>
+<span class="mi">1</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">coarsen</span>
+<span class="mi">0</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">buffer</span>               <span class="c1"># grid points</span>
+<span class="kc">None</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">align</span>                <span class="c1"># [x y]</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">x_shift</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">y_shift</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">z_shift</span>
+<span class="n">F</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">negate_z</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">lon_wrap_offset</span>
+
+<span class="s1">'/data/okada.nc'</span>     <span class="o">=</span><span class="p">:</span> <span class="n">dtopo_path</span>
+<span class="mi">4</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">dtopo_type</span>
+<span class="o">...</span>                                          <span class="p">(</span><span class="n">the</span> <span class="n">same</span> <span class="mi">9</span> <span class="n">lines</span><span class="p">)</span>
+<span class="mf">0.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">lon_wrap_offset</span>
+<span class="s1">'dz'</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">nc_var_name</span>
+<span class="s1">'lon'</span>                <span class="o">=</span><span class="p">:</span> <span class="n">nc_x_name</span>
+<span class="s1">'lat'</span>                <span class="o">=</span><span class="p">:</span> <span class="n">nc_y_name</span>
+<span class="s1">'time'</span>               <span class="o">=</span><span class="p">:</span> <span class="n">nc_time_name</span>
+<span class="s1">'meters'</span>             <span class="o">=</span><span class="p">:</span> <span class="n">nc_units</span>
+<span class="mf">1.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">nc_scale_factor</span>
+<span class="s1">'seconds'</span>            <span class="o">=</span><span class="p">:</span> <span class="n">nc_time_units</span>
+<span class="mf">1.0</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">nc_time_scale</span>
+<span class="kc">None</span>                 <span class="o">=</span><span class="p">:</span> <span class="n">nc_time_offset</span>
+
+<span class="mf">0.2</span>                  <span class="o">=</span><span class="p">:</span> <span class="n">dt_max_dtopo</span>
+</pre></div>
+</div>
+<p>The per-file lines mean the same as in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code>.  For dtopo, Fortran
+does not implement <code class="docutils literal notranslate"><span class="pre">crop_extent</span></code>, <code class="docutils literal notranslate"><span class="pre">coarsen</span></code>, <code class="docutils literal notranslate"><span class="pre">buffer</span></code> and <code class="docutils literal notranslate"><span class="pre">align</span></code>
+yet, so <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code> refuses a <a class="reference internal" href="dtopotools_module.html#clawpack.geoclaw.dtopotools.DTopoFile" title="clawpack.geoclaw.dtopotools.DTopoFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopoFile</span></code></a>
+that sets them.  <code class="docutils literal notranslate"><span class="pre">x_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">y_shift</span></code>, <code class="docutils literal notranslate"><span class="pre">z_shift</span></code> and <code class="docutils literal notranslate"><span class="pre">negate_z</span></code> are
+applied.</p>
+<section id="netcdf-lines-dtopo-type-4">
+<h3>netCDF lines (<code class="docutils literal notranslate"><span class="pre">dtopo_type</span> <span class="pre">=</span> <span class="pre">4</span></code>)<a class="headerlink" href="#netcdf-lines-dtopo-type-4" title="Link to this heading">¶</a></h3>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">nc_var_name</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_x_name</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_y_name</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_units</span></code>, <code class="docutils literal notranslate"><span class="pre">nc_scale_factor</span></code></dt><dd><p>As for topo, for the deformation variable.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_time_name</span></code></dt><dd><p>Name of the time coordinate.  Fortran reads the times from the file.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_time_units</span></code></dt><dd><p>The time variable’s <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute as it appeared at <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code>
+(<code class="docutils literal notranslate"><span class="pre">None</span></code> if absent).  As with <code class="docutils literal notranslate"><span class="pre">nc_units</span></code>, Fortran stops if it has
+changed.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_time_scale</span></code></dt><dd><p>Seconds per unit of the time axis: <code class="docutils literal notranslate"><span class="pre">1.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;seconds&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">3600.0</span></code> for <code class="docutils literal notranslate"><span class="pre">&quot;hours</span> <span class="pre">since</span> <span class="pre">2011-03-11</span> <span class="pre">05:46:00&quot;</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">nc_time_offset</span></code></dt><dd><p>Seconds added to the scaled times, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.  Fortran computes each
+time as <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">=</span> <span class="pre">nc_time_offset</span> <span class="pre">+</span> <span class="pre">nc_time_scale</span> <span class="pre">*</span> <span class="pre">time_in_file</span></code>.</p>
+</dd>
+</dl>
+<p>When <code class="docutils literal notranslate"><span class="pre">nc_time_offset</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, Fortran decides when t = 0 from the file:</p>
+<ul class="simple">
+<li><p><strong>A duration axis</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;seconds&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;minutes&quot;</span></code>, …) is used as written,
+as the times in an ASCII dtopo file are.</p></li>
+<li><p><strong>A dated axis</strong> (<code class="docutils literal notranslate"><span class="pre">&quot;&lt;unit&gt;</span> <span class="pre">since</span> <span class="pre">&lt;date&gt;&quot;</span></code>) written by
+<a class="reference internal" href="dtopotools_module.html#clawpack.geoclaw.dtopotools.DTopography.write" title="clawpack.geoclaw.dtopotools.DTopography.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DTopography.write()</span></code></a>
+keeps its times.  Such a file carries a <code class="docutils literal notranslate"><span class="pre">geoclaw_time_reference</span></code>
+attribute on its time variable.</p></li>
+<li><p><strong>Any other dated axis</strong> starts at its first time.</p></li>
+</ul>
+<p>To put t = 0 at a particular date instead, for example the origin time of an
+earthquake, set <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> on the
+<a class="reference internal" href="dtopotools_module.html#clawpack.geoclaw.dtopotools.DTopoFile" title="clawpack.geoclaw.dtopotools.DTopoFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopoFile</span></code></a>; <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code> then writes
+the matching <code class="docutils literal notranslate"><span class="pre">nc_time_offset</span></code>.</p>
+<p>The times must be equally spaced; Fortran stops if they are not.  For each
+file it logs the start time, end time and time step it read to <code class="docutils literal notranslate"><span class="pre">fort.geo</span></code>.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">dt_max_dtopo</span></code></dt><dd><p>See <a class="reference internal" href="setrun_geoclaw.html#setrun-dtopo"><span class="std std-ref">dtopofiles</span></a>.</p>
+</dd>
+</dl>
+</section>
+</section>
+<section id="d">
+<h2>1D<a class="headerlink" href="#d" title="Link to this heading">¶</a></h2>
+<p>The 1D code uses the same notation for its own, shorter layout:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mf">99999.0</span>              <span class="o">=</span><span class="p">:</span> <span class="n">topo_missing</span>
+<span class="mi">0</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">test_topography</span>
+<span class="mi">1</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">ntopofiles</span>
+<span class="n">F</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">override_order</span>
+<span class="s1">'celledges.data'</span>     <span class="o">=</span><span class="p">:</span> <span class="n">topo_path</span>
+<span class="mi">1</span>                    <span class="o">=</span><span class="p">:</span> <span class="n">topo_type</span>
+</pre></div>
+</div>
+<p>It reads one file and has no per-file settings, so it does not check the
+keys.</p>
+</section>
+<section id="priority-convention">
+<span id="id1"></span><h2>Priority Convention<a class="headerlink" href="#priority-convention" title="Link to this heading">¶</a></h2>
+<p>The <strong>last</strong> file block in <code class="docutils literal notranslate"><span class="pre">topo.data</span></code> has the highest priority where grids
+overlap.  Fortran stores this as <code class="docutils literal notranslate"><span class="pre">mtopoorder(i)</span> <span class="pre">=</span> <span class="pre">mtopofiles+1-i</span></code>, so the
+last block gets rank 1.</p>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">data</span></code> sorts the files by cell area, coarsest first and finest last,
+before writing them, so the finest grid has the highest priority.  This
+matches the traditional GeoClaw convention of listing files from coarsest to
+finest.  To keep your own order instead, set
+<code class="docutils literal notranslate"><span class="pre">rundata.topo_data.override_order</span> <span class="pre">=</span> <span class="pre">True</span></code>; the last entry in <code class="docutils literal notranslate"><span class="pre">topofiles</span></code>
+then has the highest priority.  See <a class="reference internal" href="topo_order.html#topo-order"><span class="std std-ref">Topography file ordering</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">override_order</span></code> is used only by Python and is not written to the 2D
+<code class="docutils literal notranslate"><span class="pre">topo.data</span></code>.</p>
+</section>
+<section id="entries-in-setrun-py">
+<h2>Entries in <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code><a class="headerlink" href="#entries-in-setrun-py" title="Link to this heading">¶</a></h2>
+<p>The usual form is a <a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.TopoFile" title="clawpack.geoclaw.topotools.TopoFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopoFile</span></code></a> or
+<a class="reference internal" href="dtopotools_module.html#clawpack.geoclaw.dtopotools.DTopoFile" title="clawpack.geoclaw.dtopotools.DTopoFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTopoFile</span></code></a>, which carries the settings:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">clawpack.geoclaw.topotools</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopoFile</span>
+
+<span class="n">rundata</span><span class="o">.</span><span class="n">topo_data</span><span class="o">.</span><span class="n">topofiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+    <span class="n">TopoFile</span><span class="p">(</span><span class="s1">'/path/to/topo.tt2'</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">crop_extent</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">100.</span><span class="p">,</span> <span class="o">-</span><span class="mf">60.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">50.</span><span class="p">],</span>
+             <span class="n">coarsen</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>The list form <code class="docutils literal notranslate"><span class="pre">[topo_type,</span> <span class="pre">path]</span></code> is still accepted and means
+<code class="docutils literal notranslate"><span class="pre">TopoFile(path,</span> <span class="pre">topo_type)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rundata</span><span class="o">.</span><span class="n">topo_data</span><span class="o">.</span><span class="n">topofiles</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'/path/to/topo.tt2'</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The older 6-element form <code class="docutils literal notranslate"><span class="pre">[topo_type,</span> <span class="pre">minlevel,</span> <span class="pre">maxlevel,</span> <span class="pre">t1,</span> <span class="pre">t2,</span> <span class="pre">path]</span></code>
+warns and ignores the level and time values.  A
+<a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.Topography" title="clawpack.geoclaw.topotools.Topography"><code class="xref py py-class docutils literal notranslate"><span class="pre">Topography</span></code></a> in <code class="docutils literal notranslate"><span class="pre">topofiles</span></code> raises
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code>: a <code class="docutils literal notranslate"><span class="pre">Topography</span></code> holds data, not the settings used to load it.</p>
+<p><strong>topo_type=1 (deprecated):</strong> type-1 files (<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">y</span> <span class="pre">z</span></code> ASCII, one point per
+line) can still be read and written, with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>, but the
+crop and shift settings raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> for them.  To convert
+one:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">Topography</span><span class="p">()</span>
+<span class="n">t</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s1">'old_file.tt1'</span><span class="p">,</span> <span class="n">topo_type</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># DeprecationWarning</span>
+<span class="n">t</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'new_file.tt2'</span><span class="p">,</span> <span class="n">topo_type</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>For scattered point data, grid it onto a regular grid first, with an external
+tool (<code class="docutils literal notranslate"><span class="pre">scipy.interpolate</span></code>, GMT) or with
+<a class="reference internal" href="topotools_module.html#clawpack.geoclaw.topotools.Topography.interp_unstructured" title="clawpack.geoclaw.topotools.Topography.interp_unstructured"><code class="xref py py-meth docutils literal notranslate"><span class="pre">interp_unstructured()</span></code></a> (see
+<a class="reference internal" href="topotools.html#topotools"><span class="std std-ref">Python tools for working with topo and dtopo</span></a>).</p>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<p><a href="http://clawpack.org/">
+    <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
+</a>
+<h2>Version 5.15.x</h2>
+</p>
+  <div>
+    <h3><a href="contents.html">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">topo.data and dtopo.data File Formats</a><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#topo-data">topo.data</a><ul>
+<li><a class="reference internal" href="#header">Header</a></li>
+<li><a class="reference internal" href="#per-file-block">Per-file block</a></li>
+<li><a class="reference internal" href="#netcdf-lines-topo-type-4">netCDF lines (<code class="docutils literal notranslate"><span class="pre">topo_type</span> <span class="pre">=</span> <span class="pre">4</span></code>)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#dtopo-data">dtopo.data</a><ul>
+<li><a class="reference internal" href="#netcdf-lines-dtopo-type-4">netCDF lines (<code class="docutils literal notranslate"><span class="pre">dtopo_type</span> <span class="pre">=</span> <span class="pre">4</span></code>)</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#d">1D</a></li>
+<li><a class="reference internal" href="#priority-convention">Priority Convention</a></li>
+<li><a class="reference internal" href="#entries-in-setrun-py">Entries in <code class="docutils literal notranslate"><span class="pre">setrun.py</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+  </div><h3>Related Topics</h3>
+<ul>
+  <li><a href="contents.html">Documentation overview</a><ul>
+  <li><a href="geoclaw.html">GeoClaw Description and Contents</a><ul>
+      <li>Previous: <a href="topo_order.html" title="previous chapter">Topography file ordering</a></li>
+      <li>Next: <a href="netcdf.html" title="next chapter">GeoClaw NetCDF Input System</a></li>
+  </ul></li>
+  </ul></li>
+</ul>
+<div class="widget navlinks">
+  <h3>This Page</h3>
+  <ul class="this-page-menu">
+    <li><a href="_sources/topodata_format.rst.txt"
+            rel="nofollow"
+            target="_blank">Source .rst</a></li>
+    <li><a href="https://github.com/clawpack/doc/blob/dev/doc/topodata_format.rst"
+            rel="nofollow"
+            target="_blank">Source on GitHub</a></li>
+     <li><a href="https://github.com/clawpack/doc/commits/dev/doc/topodata_format.rst"
+             rel="nofollow"
+             target="_blank">History</a></li>
+    <li><a href="https://github.com/clawpack/doc/edit/dev/doc/topodata_format.rst"
+            rel="nofollow"
+            target="_blank">Suggest Edits</a></li>
+     <li><a href="https://github.com/clawpack/doc/issues/new/choose"
+             rel="nofollow"
+             target="_blank">Raise an Issue</a></li>
+  </ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+<h4>Latest Version</h4>
+<ul>
+  <li><a href="./dev/topodata_format.html">dev</a></li>
+  <li><a href="topodata_format.html">v5.15.x</a></li>
+</ul>
+<h4>Older Versions</h4>
+<ul>
+  <li><a href="./v5.10.x/index.html">v5.10.x</a></li>
+  <li><a href="./v5.11.x/index.html">v5.11.x</a></li>
+  <li><a href="./v5.12.x/index.html">v5.12.x</a></li>
+  <li><a href="./v5.13.x/index.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/index.html">v5.14.x</a></li>
+  <li><a href="./v5.7.x/index.html">v5.7.x</a></li>
+  <li><a href="./v5.8.x/index.html">v5.8.x</a></li>
+  <li><a href="./v5.9.x/index.html">v5.9.x</a></li>
+</ul>
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+  <div class="footer">
+    &copy; Copyright CC-BY 2026, The Clawpack Development Team.
+    Created using <a href="http://sphinx.pocoo.org/">Sphinx</a>.
+  </div>
+  <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-44811544-1', 'auto');
+  ga('send', 'pageview');
+
+  </script>
+  
+  </body>
+</html>

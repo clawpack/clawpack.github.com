@@ -279,20 +279,32 @@ repo (see <a class="reference internal" href="#howto-release-doc"><span class="s
 <span class="n">git</span> <span class="n">submodule</span> <span class="n">update</span>
 <span class="n">pip</span> <span class="n">install</span> <span class="n">build</span> <span class="n">twine</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">build</span>
+<span class="n">twine</span> <span class="n">check</span> <span class="o">--</span><span class="n">strict</span> <span class="n">dist</span><span class="o">/*.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span>
 </pre></div>
 </div>
+<p>This creates a source package (<cite>.tar.gz</cite>) and then builds a wheel (<cite>.whl</cite>) from
+it, which checks that the source package compiles.</p>
+<p><strong>Upload only the source package, not the wheel.</strong>  Some of the wheel’s compiled
+modules, including the PyClaw solvers, link to the <cite>libgfortran</cite> of the machine
+it was built on.  On a machine that does not have that library in the same place,
+the wheel installs but those modules fail to import.  Bundling the library in the
+wheel would mean also distributing GCC’s <cite>libquadmath</cite>, which is under the LGPL.</p>
 <p>To upload you need a PyPI account and must be listed as a maintainer of
 Clawpack.  Upload to the test server first:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">twine</span> <span class="n">upload</span> <span class="o">--</span><span class="n">repository</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">legacy</span><span class="o">/</span> <span class="n">dist</span><span class="o">/*</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">twine</span> <span class="n">upload</span> <span class="o">--</span><span class="n">repository</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">legacy</span><span class="o">/</span> <span class="n">dist</span><span class="o">/*.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span>
 </pre></div>
 </div>
-<p>Check that the page looks right and that it installs:</p>
+<p>Check that the page looks right and that it installs (this compiles Clawpack, so
+it requires <cite>gfortran</cite>).  Install the requirements from the real PyPI first,
+since the test server has only outdated versions of some of them:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">uninstall</span> <span class="n">clawpack</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">cache</span><span class="o">-</span><span class="nb">dir</span> <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="n">clawpack</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="n">meson</span><span class="o">-</span><span class="n">python</span> <span class="n">ninja</span> <span class="n">numpy</span> <span class="n">matplotlib</span> <span class="n">scipy</span>
+<span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">cache</span><span class="o">-</span><span class="nb">dir</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">deps</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">build</span><span class="o">-</span><span class="n">isolation</span> \
+    <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="n">clawpack</span><span class="o">==</span><span class="mf">5.</span><span class="n">x</span><span class="o">.</span><span class="n">x</span>
 </pre></div>
 </div>
 <p>Then do the real upload:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">twine</span> <span class="n">upload</span> <span class="n">dist</span><span class="o">/*</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">twine</span> <span class="n">upload</span> <span class="n">dist</span><span class="o">/*.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span>
 </pre></div>
 </div>
 </section>
@@ -470,7 +482,7 @@ Docker Hub (which requires push permission).</p></li>
 <h4>Latest Version</h4>
 <ul>
   <li><a href="howto_release.html">dev</a></li>
-  <li><a href="../v5.14.x/howto_release.html">v5.14.x</a></li>
+  <li><a href="../v5.15.x/howto_release.html">v5.15.x</a></li>
 </ul>
 <h4>Older Versions</h4>
 <ul>
@@ -478,6 +490,7 @@ Docker Hub (which requires push permission).</p></li>
   <li><a href="../v5.11.x/howto_release.html">v5.11.x</a></li>
   <li><a href="../v5.12.x/howto_release.html">v5.12.x</a></li>
   <li><a href="../v5.13.x/howto_release.html">v5.13.x</a></li>
+  <li><a href="../v5.14.x/howto_release.html">v5.14.x</a></li>
   <li><a href="../v5.7.x/howto_release.html">v5.7.x</a></li>
   <li><a href="../v5.8.x/howto_release.html">v5.8.x</a></li>
   <li><a href="../v5.9.x/howto_release.html">v5.9.x</a></li>

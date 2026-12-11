@@ -5,13 +5,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Moving topography displacement files &#8212; Clawpack 5.14.x documentation</title>
+    <title>Moving topography displacement files &#8212; Clawpack 5.15.x documentation</title>
     <link rel="stylesheet" href="_static/base.css" type="text/css" />
     <link rel="stylesheet" href="_static/layout.css" type="text/css" />
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="_static/flasky.css?v=59fe8e2d" />
     <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
-    <script src="_static/documentation_options.js?v=f5e26b61"></script>
+    <script src="_static/documentation_options.js?v=84372138"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="icon" href="_static/clawicon.ico"/>
@@ -70,7 +70,7 @@
         <li class="right" >
           <a href="kmltools_module.html" title="kmltools module of utility functions"
              accesskey="P">previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.14.x documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="contents.html">Clawpack 5.15.x documentation</a> &#187;</li>
           <li class="nav-item nav-item-1"><a href="geoclaw.html" accesskey="U">GeoClaw Description and Contents</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Moving topography displacement files</a></li> 
       </ul>
@@ -83,12 +83,21 @@
             
   <section id="moving-topography-displacement-files">
 <span id="dtopo"></span><h1>Moving topography displacement files<a class="headerlink" href="#moving-topography-displacement-files" title="Link to this heading">¶</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Many changes are being implemented in v5.15.0 that change
+the way topo and dtopo
+files are handled, in both the Python tools and the Fortran code.
+See <a class="reference internal" href="topochanges.html#topochanges"><span class="std std-ref">Changes to topo and dtopo handling (planned for v5.15.0)</span></a> for a summary.
+<strong>This documentation needs updating.</strong></p>
+</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="dtopotools_module.html#dtopotools-module"><span class="std std-ref">dtopotools module for moving topography</span></a></p></li>
-<li><p><a class="reference internal" href="topo.html#topo"><span class="std std-ref">Topography data</span></a></p></li>
+<li><p><a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a></p></li>
 <li><p><a class="reference internal" href="tsunamidata.html#tsunamidata"><span class="std std-ref">Some sources of tsunami data</span></a></p></li>
+<li><p><a class="reference internal" href="topo.html#topo"><span class="std std-ref">Topography data</span></a></p></li>
 </ul>
 </div>
 <p>For tsunami generation a <em>dtopo file</em> is often used to specify the
@@ -182,7 +191,8 @@ on a uniform grid at a sequence of one or more times.</p>
 </section>
 <section id="dtopo-file-formats">
 <span id="dtopo-formats"></span><h2>dtopo file formats<a class="headerlink" href="#dtopo-file-formats" title="Link to this heading">¶</a></h2>
-<p>Currently two formats are supported for this file:</p>
+<p>Three formats are supported for this file: the two ASCII types below and the
+CF-compliant NetCDF <code class="docutils literal notranslate"><span class="pre">dtopotype=4</span></code> (see <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a>):</p>
 <blockquote>
 <div><p><strong>dtopotype=1:</strong></p>
 <p>Similar to
@@ -197,6 +207,23 @@ topo files with <em>topotype=3</em> as described above, but the header is
 different, and contains lines specifying <em>mx, my, mt, xlower, ylower, t0,
 dx, dy</em>, and <em>dt</em>.  These are followed by <em>mt</em> sets of <em>my</em> lines,
 each line containing <em>mx</em> values of <em>dz</em>.</p>
+<p><strong>dtopotype=4:</strong></p>
+<p>A CF-compliant NetCDF format.  <code class="docutils literal notranslate"><span class="pre">dtopotools.DTopography</span></code> reads and writes
+this type (<code class="docutils literal notranslate"><span class="pre">dtopo_type=4</span></code>) and GeoClaw reads it directly at runtime.
+The deformation’s <code class="docutils literal notranslate"><span class="pre">units</span></code> attribute is converted to meters; with no
+<code class="docutils literal notranslate"><span class="pre">units</span></code> it is read as meters, with a warning.  The time axis may be a
+CF duration (<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds&quot;</span></code>, the default on write) or a dated
+axis (<code class="docutils literal notranslate"><span class="pre">units</span> <span class="pre">=</span> <span class="pre">&quot;seconds</span> <span class="pre">since</span> <span class="pre">&lt;date&gt;&quot;</span></code>, written when
+<code class="docutils literal notranslate"><span class="pre">DTopography.time_reference</span></code> is set, e.g. to the origin time of the
+earthquake).  The times must be equally spaced.</p>
+<p>Simulation t = 0 is decided as follows.  A duration axis is used as
+written.  A dated axis written by <code class="docutils literal notranslate"><span class="pre">DTopography.write</span></code> keeps its times,
+and any other dated axis starts at its first time.  To choose the date of
+t = 0 yourself, set <code class="docutils literal notranslate"><span class="pre">time_reference</span></code> on the <code class="docutils literal notranslate"><span class="pre">DTopoFile</span></code> in
+<code class="docutils literal notranslate"><span class="pre">setrun.py</span></code> (see <a class="reference internal" href="setrun_geoclaw.html#setrun-dtopo"><span class="std std-ref">dtopofiles</span></a>).  Fortran reads the times from
+the file and logs the start time, end time and time step to <code class="docutils literal notranslate"><span class="pre">fort.geo</span></code>.
+See <a class="reference internal" href="netcdf.html#netcdf-input"><span class="std std-ref">GeoClaw NetCDF Input System</span></a> for details, including the <code class="docutils literal notranslate"><span class="pre">dz_dtype</span></code> write
+option, and <a class="reference internal" href="topodata_format.html#topodata-format"><span class="std std-ref">topo.data and dtopo.data File Formats</span></a> for what <code class="docutils literal notranslate"><span class="pre">dtopo.data</span></code> records.</p>
 </div></blockquote>
 <p>Here is an example header for a dtopofile:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="mi">721</span>       <span class="n">mx</span>
@@ -258,7 +285,7 @@ component of <em>q</em>) is set accordingly.</p>
 <p><a href="http://clawpack.org/">
     <img class="logo" src= "_static/clawlogo.jpg" alt="Logo"/>
 </a>
-<h2>Version 5.14.x</h2>
+<h2>Version 5.15.x</h2>
 </p>
   <div>
     <h3><a href="contents.html">Table of Contents</a></h3>
@@ -313,7 +340,7 @@ component of <em>q</em>) is set accordingly.</p>
 <h4>Latest Version</h4>
 <ul>
   <li><a href="./dev/dtopo.html">dev</a></li>
-  <li><a href="dtopo.html">v5.14.x</a></li>
+  <li><a href="dtopo.html">v5.15.x</a></li>
 </ul>
 <h4>Older Versions</h4>
 <ul>
@@ -321,6 +348,7 @@ component of <em>q</em>) is set accordingly.</p>
   <li><a href="./v5.11.x/dtopo.html">v5.11.x</a></li>
   <li><a href="./v5.12.x/dtopo.html">v5.12.x</a></li>
   <li><a href="./v5.13.x/dtopo.html">v5.13.x</a></li>
+  <li><a href="./v5.14.x/dtopo.html">v5.14.x</a></li>
   <li><a href="./v5.7.x/index.html">v5.7.x</a></li>
   <li><a href="./v5.8.x/index.html">v5.8.x</a></li>
   <li><a href="./v5.9.x/index.html">v5.9.x</a></li>
